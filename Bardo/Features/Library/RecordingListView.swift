@@ -374,14 +374,25 @@ struct RecordingListRow: View {
                     .layoutPriority(1)
             }
 
-            HStack(spacing: 6) {
-                Text(detail)
-                    .lineLimit(1)
+            // Duration, source and status share a line when they fit whole; otherwise
+            // the status moves below, so the source is never cut short.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Text(detail)
+                        .fixedSize()
 
-                Spacer(minLength: 8)
+                    Spacer(minLength: 8)
 
-                statusView
-                    .layoutPriority(1)
+                    statusView
+                        .fixedSize()
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(detail)
+                        .lineLimit(2)
+
+                    statusView
+                }
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
