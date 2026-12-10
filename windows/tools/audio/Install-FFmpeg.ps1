@@ -10,6 +10,18 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Read-Sha256([string] $Path) {
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($Path)
+    try {
+        return [System.BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    }
+    finally {
+        $stream.Dispose()
+        $algorithm.Dispose()
+    }
+}
 $ProgressPreference = 'SilentlyContinue'
 
 # Upstream retains its last build of the month longer than daily builds.
@@ -52,15 +64,16 @@ try {
     $archive = Join-Path $scratch 'ffmpeg.zip'
     $gpl = Join-Path $scratch 'COPYING.GPLv3'
     Invoke-WebRequest -UseBasicParsing -Uri $archiveUrl -OutFile $archive
-    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $build.Sha256) {
+    if ((Read-Sha256 $archive) -ne $build.Sha256) {
         throw "The archive for FFmpeg $Arch does not match its pinned SHA-256."
     }
     Invoke-WebRequest -UseBasicParsing -Uri $gplUrl -OutFile $gpl
-    if ((Get-FileHash -LiteralPath $gpl -Algorithm SHA256).Hash -ne $gplHash) {
+    if ((Read-Sha256 $gpl) -ne $gplHash) {
         throw 'The FFmpeg GPL license text does not match its pinned SHA-256.'
     }
 
-    Expand-Archive -LiteralPath $archive -DestinationPath $scratch
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($archive, $scratch)
     $package = Join-Path $scratch $name
     $bin = Join-Path $package 'bin'
     New-Item -Path $destination -ItemType Directory -Force | Out-Null
