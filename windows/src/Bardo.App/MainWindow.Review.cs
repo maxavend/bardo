@@ -1,11 +1,14 @@
 using System.Runtime.InteropServices;
+using Bardo.App.Controls;
 using Bardo.Audio;
 using Bardo.Capture;
 using Bardo.Domain;
 using Bardo.Library;
 using Bardo.Settings;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.Graphics.Imaging;
 
@@ -116,17 +119,26 @@ public sealed partial class MainWindow
             var transcriptTop = TranscriptBlocks.TransformToVisual((UIElement)DetailScroll.Content).TransformPoint(new Windows.Foundation.Point(0, 0)).Y;
             DetailScroll.ChangeView(null, Math.Max(0, transcriptTop - 8), null, disableAnimation: true);
             await Capture(folder, $"08-lectura-{suffix}");
-            var word = ViewModel.Blocks.First().Segments.SelectMany(segment => segment.Words)
-                .First(token => token.EndTime > token.StartTime && token.StartTime > 0);
-            Playback.Seek((word.StartTime + word.EndTime) / 2);
+            var word = TranscriptPlaybackSpans.For(ViewModel.Blocks[0].Segments)
+                .First(span => span is { Start: > 0, End: not null } && span.Text.Length >= 8);
+            Playback.Seek((word.Start!.Value + word.End!.Value) / 2);
+            bool HasHighlight() => Descendants<TranscriptPlaybackText>(TranscriptBlocks).Any(text => text.IsHighlightingWord);
+            await WaitFor(HasHighlight);
+            if (!HasHighlight()) throw new InvalidOperationException("The transcript did not highlight the word at the playback position.");
             await Capture(folder, $"13-palabra-{suffix}");
             DetailScroll.ChangeView(null, 0, null, disableAnimation: true);
             ParticipantsExpander.IsExpanded = true;
 
             if (ViewModel.Selected?.Recording is { } recording)
             {
-                await CaptureDialogAsync(folder, $"14-almacenamiento-{suffix}", ShowStorageAsync);
-                await CaptureDialogAsync(folder, $"15-compresion-{suffix}", () => ShowCompressionAsync(recording));
+                static Expander? TrackSizes(ContentDialog dialog) => Descendants<Expander>(dialog)
+                    .FirstOrDefault(expander => AutomationProperties.GetAutomationId(expander) == "StorageTrackSizes");
+                await CaptureDialogAsync(folder, $"14-almacenamiento-{suffix}", ShowStorageAsync,
+                    dialog => TrackSizes(dialog)!.IsExpanded = true,
+                    ready: dialog => TrackSizes(dialog) is { IsEnabled: true });
+                await CaptureDialogAsync(folder, $"15-compresion-{suffix}", () => ShowCompressionAsync(recording),
+                    ready: dialog => Descendants<Button>(dialog).Any(button =>
+                        AutomationProperties.GetAutomationId(button) == "CompressionPreviewPlay" && button.IsEnabled));
             }
 
             // A call transcribed per track: you and the others.
@@ -183,7 +195,8 @@ public sealed partial class MainWindow
         Close();
     }
 
-    private async Task CaptureDialogAsync(string folder, string name, Func<Task> show)
+    private async Task CaptureDialogAsync(string folder, string name, Func<Task> show,
+        Action<ContentDialog>? prepare = null, Func<ContentDialog, bool>? ready = null)
     {
         ContentDialog? dialog = null;
         var operation = show();
@@ -198,6 +211,12 @@ public sealed partial class MainWindow
 
         try
         {
+            if (ready is not null)
+            {
+                await WaitFor(() => ready(dialog));
+                if (!ready(dialog)) throw new InvalidOperationException($"The dialog for {name} did not become ready.");
+            }
+            prepare?.Invoke(dialog);
             await Capture(folder, name);
         }
         finally
@@ -205,6 +224,16 @@ public sealed partial class MainWindow
             dialog.Hide();
         }
         await operation;
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T element) yield return element;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
+        }
     }
 
     private async Task CaptureVoiceNoteAsync(string folder, FrameworkElement root)
@@ -220,7 +249,7 @@ public sealed partial class MainWindow
             await AudioCompressionTranscoder.EncodeAsync(
                 AudioCompressionInput.FromFile(sourcePath, Math.Min(asset.Metadata.Duration, 12)), path,
                 new AudioCompressionEncoding(AudioCompressionFormat.Opus, 24, 1));
-            await ViewModel.ImportAsync([path]);
+            await ViewModel.ImportAsync(new[] { path });
             if (ViewModel.Selected?.Recording.AudioAssets.FirstOrDefault() is not { Metadata.Codec: "Opus" })
             {
                 throw new InvalidOperationException("The Opus voice note was not imported.");

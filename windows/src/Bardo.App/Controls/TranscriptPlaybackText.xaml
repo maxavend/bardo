@@ -11,9 +11,6 @@
         TextWrapping="Wrap">
         <TextBlock.TextHighlighters>
             <TextHighlighter />
-            <TextHighlighter
-                Background="{ThemeResource AccentFillColorDefaultBrush}"
-                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
         </TextBlock.TextHighlighters>
     </TextBlock>
 </UserControl>

@@ -7,7 +7,12 @@ internal static class CompressionText
 {
     private static readonly ResourceManager Resources = new("Bardo.App.Services.CompressionStrings", typeof(CompressionText).Assembly);
 
-    public static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+    public static string Get(string key)
+    {
+        var appLanguage = Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride;
+        var culture = string.IsNullOrEmpty(appLanguage) ? CultureInfo.CurrentUICulture : CultureInfo.GetCultureInfo(appLanguage);
+        return Resources.GetString(key, culture) ?? key;
+    }
 
     public static string Format(string key, params object[] values) => string.Format(CultureInfo.CurrentCulture, Get(key), values);
 

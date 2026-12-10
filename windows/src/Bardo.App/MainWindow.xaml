@@ -504,6 +504,7 @@
                                                         </StackPanel>
                                                         <controls:TranscriptPlaybackText
                                                             Loaded="OnTranscriptPlaybackTextLoaded"
+                                                            PlaybackForeground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                             Row="{x:Bind}" />
                                                         <!--  Moments marked during this turn  -->
                                                         <ItemsRepeater

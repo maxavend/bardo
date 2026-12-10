@@ -48,6 +48,7 @@
   <data name="ReplaceTracks" xml:space="preserve"><value>About {0} → {1}. Tracks stay separate.</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
   <data name="Compress" xml:space="preserve"><value>Compress</value></data>
+  <data name="JoinAndCompress" xml:space="preserve"><value>Join and compress</value></data>
   <data name="ComparisonHelp" xml:space="preserve"><value>Listen to the same excerpt in both versions.</value></data>
   <data name="SampleFailed" xml:space="preserve"><value>Couldn't prepare the preview. {0}</value></data>
   <data name="PreparingCompression" xml:space="preserve"><value>Preparing the audio…</value></data>

@@ -48,6 +48,7 @@
   <data name="ReplaceTracks" xml:space="preserve"><value>Unos {0} → {1}. Las pistas se mantienen separadas.</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Elegir carpeta…</value></data>
   <data name="Compress" xml:space="preserve"><value>Comprimir</value></data>
+  <data name="JoinAndCompress" xml:space="preserve"><value>Unir y comprimir</value></data>
   <data name="ComparisonHelp" xml:space="preserve"><value>Escucha el mismo fragmento en las dos versiones.</value></data>
   <data name="SampleFailed" xml:space="preserve"><value>No se pudo preparar la vista previa. {0}</value></data>
   <data name="PreparingCompression" xml:space="preserve"><value>Preparando el audio…</value></data>

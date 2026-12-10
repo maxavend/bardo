@@ -17,8 +17,11 @@ public partial class App : Application
         {
             // In Spanish, whatever language the build machine has.
             Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "es";
-            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("es-CL");
-            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("es-CL");
+            var culture = System.Globalization.CultureInfo.GetCultureInfo("es-CL");
+            System.Globalization.CultureInfo.DefaultThreadCurrentCulture = culture;
+            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = culture;
+            System.Globalization.CultureInfo.CurrentCulture = culture;
+            System.Globalization.CultureInfo.CurrentUICulture = culture;
             _window = new MainWindow(await MainWindow.DesignReviewEnvironmentAsync());
             _window.Activate();
             await _window.RunDesignReviewAsync(folder);

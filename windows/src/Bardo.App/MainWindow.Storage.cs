@@ -73,6 +73,7 @@ public sealed partial class MainWindow
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
         AutomationProperties.SetName(list, CompressionText.Get("Conversations"));
+        ListViewItem? currentItem = null;
         foreach (var entry in report.Entries)
         {
             var item = new ListViewItem
@@ -82,7 +83,7 @@ public sealed partial class MainWindow
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
             };
             list.Items.Add(item);
-            if (entry.Recording.Id == ViewModel.Selected?.Id) item.IsSelected = true;
+            if (entry.Recording.Id == ViewModel.Selected?.Id) currentItem = item;
         }
         if (report.Entries.Count == 0) body.Children.Add(Muted(CompressionText.Get("EmptyStorage")));
         else body.Children.Add(list);
@@ -96,6 +97,7 @@ public sealed partial class MainWindow
             Content = ScrollContent(details, 108),
             IsEnabled = false,
         };
+        AutomationProperties.SetAutomationId(detailsExpander, "StorageTrackSizes");
         body.Children.Add(detailsExpander);
 
         var dialog = StorageDialog(
@@ -131,6 +133,10 @@ public sealed partial class MainWindow
         }
 
         list.SelectionChanged += (_, _) => UpdateSelection();
+        dialog.Opened += (_, _) =>
+        {
+            if (currentItem is not null && list.SelectedItems.Count == 0) list.SelectedItems.Add(currentItem);
+        };
         UpdateSelection();
 
         var result = await dialog.ShowAsync();
@@ -226,6 +232,7 @@ public sealed partial class MainWindow
         var version = Choice("Version", [CompressionText.Get("Original"), CompressionText.Get("Compressed")], 0);
         var comparison = Choice("Conversation", entryTitles, 0);
         var play = new Button { Content = CompressionText.Get("PlaySample"), MinWidth = 115, IsEnabled = false };
+        AutomationProperties.SetAutomationId(play, "CompressionPreviewPlay");
         var previewStatus = Muted(CompressionText.Get("PreparingSample"));
         var preview = new StackPanel { Spacing = 8 };
         preview.Children.Add(Strong(CompressionText.Get("Preview")));
@@ -265,7 +272,7 @@ public sealed partial class MainWindow
             explain.Text = KeepsCopy()
                 ? CompressionText.Get("OriginalsKept")
                 : CompressionText.Format(JoinsTracks() ? "ReplaceJoined" : "ReplaceTracks", CompressionText.Bytes(value.Before), CompressionText.Bytes(value.After));
-            dialog.PrimaryButtonText = CompressionText.Get(KeepsCopy() ? "ChooseFolder" : "Compress");
+            dialog.PrimaryButtonText = CompressionText.Get(KeepsCopy() ? "ChooseFolder" : JoinsTracks() ? "JoinAndCompress" : "Compress");
             dialog.IsPrimaryButtonEnabled = KeepsCopy() || value.Saved > 0;
         }
 

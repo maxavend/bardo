@@ -6,16 +6,16 @@ using Bardo.Library;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Media;
 
 namespace Bardo.App.Controls;
 
 /// <summary>A selectable transcript paragraph with native inline links to its timed audio.</summary>
 public sealed partial class TranscriptPlaybackText : UserControl
 {
-    private readonly List<(double Start, double End, TextRange Range)> _timedWords = [];
+    private readonly List<(double Start, double End, Hyperlink Link, Run Text)> _timedWords = [];
     private readonly List<Hyperlink> _links = [];
     private readonly TextHighlighter _searchHighlight;
-    private readonly TextHighlighter _playbackHighlight;
     private PlaybackController? _playback;
     private LibraryViewModel? _library;
     private int _activeWord = -1;
@@ -24,7 +24,6 @@ public sealed partial class TranscriptPlaybackText : UserControl
     {
         InitializeComponent();
         _searchHighlight = Body.TextHighlighters[0];
-        _playbackHighlight = Body.TextHighlighters[1];
         ActualThemeChanged += (_, _) => UpdateLinkColor();
         Unloaded += (_, _) => Detach();
     }
@@ -38,6 +37,18 @@ public sealed partial class TranscriptPlaybackText : UserControl
         get => (TranscriptBlockRow?)GetValue(RowProperty);
         set => SetValue(RowProperty, value);
     }
+
+    public static readonly DependencyProperty PlaybackForegroundProperty = DependencyProperty.Register(
+        nameof(PlaybackForeground), typeof(Brush), typeof(TranscriptPlaybackText),
+        new PropertyMetadata(null, (sender, _) => ((TranscriptPlaybackText)sender).UpdateLinkColor()));
+
+    public Brush? PlaybackForeground
+    {
+        get => (Brush?)GetValue(PlaybackForegroundProperty);
+        set => SetValue(PlaybackForegroundProperty, value);
+    }
+
+    internal bool IsHighlightingWord => _activeWord >= 0;
 
     internal void Attach(PlaybackController playback, LibraryViewModel library)
     {
@@ -75,7 +86,6 @@ public sealed partial class TranscriptPlaybackText : UserControl
         _links.Clear();
         _timedWords.Clear();
         _activeWord = -1;
-        _playbackHighlight.Ranges.Clear();
         if (Row is { } row)
         {
             if (_playback?.IsAvailable != true || row.Segments.Count == 0)
@@ -84,7 +94,6 @@ public sealed partial class TranscriptPlaybackText : UserControl
             }
             else
             {
-                var offset = 0;
                 foreach (var span in TranscriptPlaybackSpans.For(row.Segments))
                 {
                     var run = new Run { Text = span.Text };
@@ -97,11 +106,10 @@ public sealed partial class TranscriptPlaybackText : UserControl
                         Body.Inlines.Add(link);
                         if (span.End is { } end)
                         {
-                            _timedWords.Add((start, end, new TextRange { StartIndex = offset, Length = span.Text.Length }));
+                            _timedWords.Add((start, end, link, run));
                         }
                     }
                     else Body.Inlines.Add(run);
-                    offset += span.Text.Length;
                 }
                 UpdateLinkColor();
             }
@@ -113,6 +121,7 @@ public sealed partial class TranscriptPlaybackText : UserControl
     private void UpdateLinkColor()
     {
         foreach (var link in _links) link.Foreground = Body.Foreground;
+        if (_activeWord >= 0) MarkWord(_activeWord, isActive: true);
     }
 
     private void HighlightWord()
@@ -126,9 +135,17 @@ public sealed partial class TranscriptPlaybackText : UserControl
         }
 
         if (index == _activeWord) return;
+        if (_activeWord >= 0) MarkWord(_activeWord, isActive: false);
         _activeWord = index;
-        _playbackHighlight.Ranges.Clear();
-        if (index >= 0) _playbackHighlight.Ranges.Add(_timedWords[index].Range);
+        if (index >= 0) MarkWord(index, isActive: true);
+    }
+
+    private void MarkWord(int index, bool isActive)
+    {
+        var word = _timedWords[index];
+        word.Link.Foreground = isActive ? PlaybackForeground ?? Body.Foreground : Body.Foreground;
+        word.Link.UnderlineStyle = isActive ? UnderlineStyle.Single : UnderlineStyle.None;
+        word.Text.FontWeight = isActive ? Microsoft.UI.Text.FontWeights.SemiBold : Body.FontWeight;
     }
 
     private void HighlightSearchTerms()
