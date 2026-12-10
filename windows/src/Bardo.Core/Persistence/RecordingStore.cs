@@ -14,7 +14,7 @@ public interface IRecycleBin
 /// The managed Library: one folder per recording with its manifest and audio. Calls are
 /// serialized, like the macOS actor, and run off the caller's thread.
 /// </summary>
-public sealed class RecordingStore : IDisposable
+public sealed partial class RecordingStore : IDisposable
 {
     public const string ManifestFileName = "manifest.json";
     public const string AudioDirectoryName = "audio";

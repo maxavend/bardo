@@ -26,6 +26,10 @@ public sealed partial class SettingsView : UserControl
         }
     }
 
+    public event RoutedEventHandler? StorageRequested;
+
+    private void OnStorageRequested(object sender, RoutedEventArgs e) => StorageRequested?.Invoke(this, e);
+
     /// <summary>The microphones Windows has now; the first entry follows Windows' own choice.</summary>
     private void ShowMicrophones()
     {

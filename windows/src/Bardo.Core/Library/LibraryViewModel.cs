@@ -67,6 +67,7 @@ public sealed class TranscriptBlockRow(
     public string Heading { get; } = block.Speaker ?? Range(block);
     public string Time { get; } = block.Speaker is null ? "" : Range(block);
     public string Text { get; } = block.Text;
+    public IReadOnlyList<TranscriptSegment> Segments { get; } = block.Segments;
     public double Start { get; } = block.Start;
     public double End { get; } = block.End;
 

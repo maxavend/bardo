@@ -41,6 +41,12 @@
   <data name="FavoriteButton.Label" xml:space="preserve"><value>Favorita</value></data>
   <data name="RenameButton.Label" xml:space="preserve"><value>Cambiar nombre</value></data>
   <data name="ShowInFolderButton.Label" xml:space="preserve"><value>Mostrar en la carpeta</value></data>
+  <data name="CompressAudioButton.Label" xml:space="preserve"><value>Comprimir audio</value></data>
+  <data name="SettingsStorage.Text" xml:space="preserve"><value>Almacenamiento</value></data>
+  <data name="StorageTitle.Text" xml:space="preserve"><value>Almacenamiento de la biblioteca</value></data>
+  <data name="StorageDetail.Text" xml:space="preserve"><value>Mira cuánto espacio ocupan tus conversaciones y modelos.</value></data>
+  <data name="ManageStorageButton.Content" xml:space="preserve"><value>Administrar almacenamiento</value></data>
+  <data name="PlaybackFailed" xml:space="preserve"><value>No se pudo abrir este audio para reproducirlo.</value></data>
   <data name="RecycleButton.Label" xml:space="preserve"><value>Mover a la Papelera de reciclaje</value></data>
   <data name="CancelWorkButton.Content" xml:space="preserve"><value>Cancelar</value></data>
   <data name="NoTranscriptTitle.Text" xml:space="preserve"><value>Sin transcripción</value></data>

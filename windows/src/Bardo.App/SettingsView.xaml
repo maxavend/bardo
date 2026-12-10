@@ -52,6 +52,27 @@
                     Text="{x:Bind ViewModel.LocalName, Mode=TwoWay}" />
             </Grid>
 
+            <TextBlock x:Uid="SettingsStorage" Style="{StaticResource SettingsGroupStyle}" />
+            <Grid Style="{StaticResource SettingsCardStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Uid="StorageTitle" TextWrapping="WrapWholeWords" />
+                    <TextBlock
+                        x:Uid="StorageDetail"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="WrapWholeWords" />
+                </StackPanel>
+                <Button
+                    x:Uid="ManageStorageButton"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Click="OnStorageRequested" />
+            </Grid>
+
             <TextBlock x:Uid="SettingsRecording" Style="{StaticResource SettingsGroupStyle}" />
             <Grid Style="{StaticResource SettingsCardStyle}">
                 <Grid.ColumnDefinitions>

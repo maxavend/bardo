@@ -1,9 +1,14 @@
 using System.Runtime.InteropServices;
+using Bardo.App.Controls;
+using Bardo.Audio;
 using Bardo.Capture;
+using Bardo.Domain;
 using Bardo.Library;
 using Bardo.Settings;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.Graphics.Imaging;
 
@@ -114,8 +119,27 @@ public sealed partial class MainWindow
             var transcriptTop = TranscriptBlocks.TransformToVisual((UIElement)DetailScroll.Content).TransformPoint(new Windows.Foundation.Point(0, 0)).Y;
             DetailScroll.ChangeView(null, Math.Max(0, transcriptTop - 8), null, disableAnimation: true);
             await Capture(folder, $"08-lectura-{suffix}");
+            var word = TranscriptPlaybackSpans.For(ViewModel.Blocks[0].Segments)
+                .First(span => span is { Start: > 0, End: not null } && span.Text.Length >= 8);
+            Playback.Seek((word.Start!.Value + word.End!.Value) / 2);
+            bool HasHighlight() => Descendants<TranscriptPlaybackText>(TranscriptBlocks).Any(text => text.IsHighlightingWord);
+            await WaitFor(HasHighlight);
+            if (!HasHighlight()) throw new InvalidOperationException("The transcript did not highlight the word at the playback position.");
+            await Capture(folder, $"13-palabra-{suffix}");
             DetailScroll.ChangeView(null, 0, null, disableAnimation: true);
             ParticipantsExpander.IsExpanded = true;
+
+            if (ViewModel.Selected?.Recording is { } recording)
+            {
+                static Expander? TrackSizes(ContentDialog dialog) => Descendants<Expander>(dialog)
+                    .FirstOrDefault(expander => AutomationProperties.GetAutomationId(expander) == "StorageTrackSizes");
+                await CaptureDialogAsync(folder, $"14-almacenamiento-{suffix}", ShowStorageAsync,
+                    dialog => TrackSizes(dialog)!.IsExpanded = true,
+                    ready: dialog => TrackSizes(dialog) is { IsEnabled: true });
+                await CaptureDialogAsync(folder, $"15-compresion-{suffix}", () => ShowCompressionAsync(recording),
+                    ready: dialog => Descendants<Button>(dialog).Any(button =>
+                        AutomationProperties.GetAutomationId(button) == "CompressionPreviewPlay" && button.IsEnabled));
+            }
 
             // A call transcribed per track: you and the others.
             ViewModel.Select(Row(row => row.Recording.Sources.Count == 2 && row.Recording.ProcessingState == Bardo.Domain.ProcessingState.Completed && row.Recording.Notes.IsEmpty).Id);
@@ -159,6 +183,8 @@ public sealed partial class MainWindow
             SearchBox.Text = "";
         }
 
+        await CaptureVoiceNoteAsync(folder, root);
+
         // The smallest size people use, where nothing may be cut off.
         root.RequestedTheme = ElementTheme.Dark;
         AppWindow.Resize(new SizeInt32((int)(980 * scale), (int)(620 * scale)));
@@ -167,6 +193,80 @@ public sealed partial class MainWindow
         await Capture(folder, "07-ventana-pequena");
 
         Close();
+    }
+
+    private async Task CaptureDialogAsync(string folder, string name, Func<Task> show,
+        Action<ContentDialog>? prepare = null, Func<ContentDialog, bool>? ready = null)
+    {
+        ContentDialog? dialog = null;
+        var operation = show();
+        await WaitFor(() =>
+        {
+            dialog = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(Content.XamlRoot)
+                .Select(popup => popup.Child).OfType<ContentDialog>().FirstOrDefault();
+            return dialog is not null || operation.IsCompleted;
+        });
+        if (operation.IsFaulted) await operation;
+        if (dialog is null) throw new InvalidOperationException($"The dialog for {name} did not open.");
+
+        try
+        {
+            if (ready is not null)
+            {
+                await WaitFor(() => ready(dialog));
+                if (!ready(dialog)) throw new InvalidOperationException($"The dialog for {name} did not become ready.");
+            }
+            prepare?.Invoke(dialog);
+            await Capture(folder, name);
+        }
+        finally
+        {
+            dialog.Hide();
+        }
+        await operation;
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T element) yield return element;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
+        }
+    }
+
+    private async Task CaptureVoiceNoteAsync(string folder, FrameworkElement root)
+    {
+        var source = Row(row => row.Recording.Notes.Sections.Count > 0).Recording;
+        var asset = source.PlaybackAudioAssets.First();
+        var sourcePath = await ViewModel.RecordingStore.ManagedAudioPathAsync(source.Id, asset.Id);
+        const string title = "Nota de voz de WhatsApp (Opus)";
+        var path = Path.Combine(Path.GetDirectoryName(ViewModel.LibraryPath)!, $"{title}.opus");
+
+        try
+        {
+            await AudioCompressionTranscoder.EncodeAsync(
+                AudioCompressionInput.FromFile(sourcePath, Math.Min(asset.Metadata.Duration, 12)), path,
+                new AudioCompressionEncoding(AudioCompressionFormat.Opus, 24, 1));
+            await ViewModel.ImportAsync(new[] { path });
+            if (ViewModel.Selected?.Recording.AudioAssets.FirstOrDefault() is not { Metadata.Codec: "Opus" })
+            {
+                throw new InvalidOperationException("The Opus voice note was not imported.");
+            }
+            await WaitFor(() => Playback.IsAvailable);
+            if (!Playback.IsAvailable) throw new InvalidOperationException("The imported Opus voice note could not be played.");
+
+            foreach (var (theme, suffix) in new[] { (ElementTheme.Dark, "oscuro"), (ElementTheme.Light, "claro") })
+            {
+                root.RequestedTheme = theme;
+                await Capture(folder, $"16-nota-de-voz-{suffix}");
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     /// <summary>Stands in for Whisper and sherpa-onnx, so the review shows a set-up app. It never runs.</summary>

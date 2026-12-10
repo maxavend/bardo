@@ -102,6 +102,7 @@ jobs:
           $app = "publish/Bardo-${{ matrix.rid }}"
           Get-ChildItem $app -Filter *.pri | ForEach-Object { "Resources: $($_.Name)" }
           if (-not (Test-Path "$app/Bardo.exe")) { exit 1 }
+          if (-not (Test-Path "$app/ffmpeg/ffmpeg.exe") -or -not (Test-Path "$app/ffmpeg/ffprobe.exe")) { exit 1 }
           # The interface text lives in the PRI file (resources.pri or Bardo.pri).
           if (-not (Get-ChildItem $app -Filter *.pri)) { exit 1 }
 
@@ -115,9 +116,15 @@ jobs:
           $folder = Join-Path $PWD "design-review"
           $app = Start-Process -FilePath "publish/Bardo-${{ matrix.rid }}/Bardo.exe" -ArgumentList "--design-review", "`"$folder`"" -PassThru
           if (-not $app.WaitForExit(180000)) { $app.Kill(); Write-Error "The design review did not finish." }
+          if ($app.ExitCode -ne 0) { throw "The design review exited with code $($app.ExitCode)." }
           Get-ChildItem $folder -Filter *.png | ForEach-Object { "$($_.Name) $($_.Length)" }
           if (Test-Path "$folder/display.txt") { Get-Content "$folder/display.txt" }
           if (-not (Get-ChildItem $folder -Filter *.png)) { exit 1 }
+          foreach ($capture in '13-palabra', '14-almacenamiento', '15-compresion', '16-nota-de-voz') {
+            foreach ($theme in 'oscuro', 'claro') {
+              if (-not (Test-Path "$folder/$capture-$theme.png")) { throw "Missing capture $capture-$theme.png" }
+            }
+          }
 
       - name: Upload the design review
         if: always() && matrix.platform == 'x64'

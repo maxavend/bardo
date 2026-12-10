@@ -138,6 +138,36 @@ public sealed class RecordingStoreTests
     }
 
     [TestMethod]
+    public async Task FailedCompressionLeavesPreviouslyPublishedAudioAndManifestIntact()
+    {
+        using var store = new RecordingStore(_root.Path);
+        var original = new AudioAsset("Recording.wav", "wav", new AudioMetadata(2, "lpcm", 48_000, 1));
+        var recording = new Recording("Before compression", [AudioSource.ImportedFile], audioAssets: [original]);
+        var source = Path.Combine(_root.Path, "original.wav");
+        await File.WriteAllTextAsync(source, "original audio");
+        await store.ImportRecordingAsync(recording, original, source);
+        var managed = await store.ManagedAudioPathAsync(recording.Id, original.Id);
+
+        var first = new AudioAsset("Track one.m4a", "m4a", new AudioMetadata(2, "AAC", 24_000, 1));
+        var second = new AudioAsset("Track two.m4a", "m4a", first.Metadata);
+        var compact = Path.Combine(_root.Path, "compact.m4a");
+        await File.WriteAllTextAsync(compact, "compressed");
+
+        await Assert.ThrowsExactlyAsync<RecordingStoreException>(() => store.PublishCompressedAudioAsync(recording, [first, second],
+            new Dictionary<Guid, string> { [first.Id] = compact, [second.Id] = Path.Combine(_root.Path, "missing.m4a") }));
+
+        Assert.AreEqual(recording, await store.ReadAsync(recording.Id));
+        CollectionAssert.AreEqual(new[] { managed }, Directory.GetFiles(Path.GetDirectoryName(managed)!));
+        Assert.AreEqual("original audio", await File.ReadAllTextAsync(managed));
+
+        await store.PublishCompressedAudioAsync(recording, [first], new Dictionary<Guid, string> { [first.Id] = compact });
+
+        Assert.IsFalse(File.Exists(managed));
+        Assert.AreEqual(first, (await store.ReadAsync(recording.Id)).AudioAssets.Single());
+        Assert.AreEqual("compressed", await File.ReadAllTextAsync(await store.ManagedAudioPathAsync(recording.Id, first.Id)));
+    }
+
+    [TestMethod]
     public async Task FailedTransferReturnsMovedAudioToItsSource()
     {
         using var store = new RecordingStore(_root.Path);

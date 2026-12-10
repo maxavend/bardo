@@ -21,7 +21,11 @@ public sealed class AudioImportException(string message, Exception? inner = null
 public sealed class AudioImporter(RecordingStore store, IAudioMetadataReader metadataReader)
 {
     public static IReadOnlySet<string> SupportedFileExtensions { get; } =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "m4a", "mp3", "wav", "flac", "aac", "aiff", "wma" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "m4a", "mp3", "wav", "flac", "aac", "aiff", "aif", "aifc", "caf", "m4b", "mp4", "wma",
+            "opus", "ogg", "oga", "amr", "awb", "3gp", "3gpp", "3g2",
+        };
 
     public async Task<Recording> ImportAsync(string sourcePath)
     {
