@@ -83,6 +83,12 @@ internal static class Strings
 
     public static string Transcribing => Get(nameof(Transcribing));
 
+    public static string DetectingTranscriptionLanguage => Get(nameof(DetectingTranscriptionLanguage));
+
+    public static string DetectedTranscriptionLanguage(string language) => Format(nameof(DetectedTranscriptionLanguage), language);
+
+    public static string TranscribingInLanguage(string language) => Format(nameof(TranscribingInLanguage), language);
+
     public static string IdentifyingSpeakers => Get(nameof(IdentifyingSpeakers));
 
     public static string TranscriptionFailed(object? arg0) => Format(nameof(TranscriptionFailed), arg0);

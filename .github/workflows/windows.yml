@@ -151,6 +151,44 @@ jobs:
           -Published publish/Bardo-${{ matrix.rid }}
           -Output installer
 
+      - name: Check that the installer upgrades Bardo 1.3.0 in place
+        if: matrix.platform == 'x64'
+        shell: pwsh
+        run: |
+          if ([version]$env:VERSION -le [version]'1.3.0') { exit 0 }
+          $baseline = Join-Path $env:RUNNER_TEMP 'Bardo-1.3.0-Setup-x64.exe'
+          $url = 'https://github.com/maxavend/bardo/releases/download/preview-1.3.0-20261210/Bardo-1.3.0-Setup-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $baseline
+          $expected = 'd485a3e6291381c2361d1f8649a3e38bffed502053e5a92dbf280ebce57931e6'
+          if ((Get-FileHash $baseline -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected baseline installer hash' }
+
+          function Install-Bardo([string] $path) {
+            $process = Start-Process -FilePath $path -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)" }
+          }
+
+          Install-Bardo $baseline
+          $app = Join-Path $env:LOCALAPPDATA 'Programs/Bardo/Bardo.exe'
+          if ((Get-Item $app).VersionInfo.FileVersion -notlike '1.3.0*') { throw 'The baseline app was not installed' }
+          $data = Join-Path $env:LOCALAPPDATA 'Bardo'
+          $files = @{
+            'preferences.json' = '{"hasFinishedSetup":true,"localName":"Upgrade fixture"}'
+            'Library/upgrade-test.txt' = 'Existing recording'
+            'Models/upgrade-test.txt' = 'Existing model'
+          }
+          foreach ($name in $files.Keys) {
+            $file = Join-Path $data $name
+            New-Item -ItemType Directory -Path (Split-Path $file) -Force | Out-Null
+            Set-Content -LiteralPath $file -Value $files[$name] -NoNewline
+          }
+
+          Install-Bardo (Resolve-Path "installer/Bardo-$env:VERSION-Setup-x64.exe").Path
+          if ((Get-Item $app).VersionInfo.FileVersion -notlike "$env:VERSION*") { throw 'The executable was not updated' }
+          foreach ($name in $files.Keys) {
+            if ((Get-Content -LiteralPath (Join-Path $data $name) -Raw) -cne $files[$name]) { throw "Upgrade changed $name" }
+          }
+          Write-Host 'Bardo updated in place and preserved preferences, the library and models.'
+
       - name: Upload the installer
         uses: actions/upload-artifact@v4
         with:

@@ -3,7 +3,12 @@ using Bardo.Domain;
 namespace Bardo.Library;
 
 /// <summary>How far a transcription or speaker identification has got, from 0 to 1.</summary>
-public readonly record struct WorkProgress(double Fraction, string? Stage = null);
+public readonly record struct WorkProgress(
+    double Fraction,
+    string? Stage = null,
+    string? LanguageCode = null,
+    bool IsLanguageSelected = false,
+    bool IsDetectingLanguage = false);
 
 /// <summary>Turns a recording's audio into a transcript. Implemented with Whisper on Windows.</summary>
 public interface ITranscriber

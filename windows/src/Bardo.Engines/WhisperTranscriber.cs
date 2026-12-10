@@ -26,16 +26,24 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
     private readonly RecordingStore _store;
     private readonly IAudioDecoder _decoder;
     private readonly Func<TranscriptionTrackMode> _trackMode;
+    private readonly Func<string?>? _preferredLanguage;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private WhisperFactory? _factory;
 
-    public WhisperTranscriber(string modelPath, TranscriptionQuality quality, RecordingStore store, IAudioDecoder decoder, Func<TranscriptionTrackMode> trackMode)
+    public WhisperTranscriber(
+        string modelPath,
+        TranscriptionQuality quality,
+        RecordingStore store,
+        IAudioDecoder decoder,
+        Func<TranscriptionTrackMode> trackMode,
+        Func<string?>? preferredLanguage = null)
     {
         _modelPath = modelPath;
         _quality = quality;
         _store = store;
         _decoder = decoder;
         _trackMode = trackMode;
+        _preferredLanguage = preferredLanguage;
     }
 
     public async Task<Transcript> TranscribeAsync(Recording recording, IProgress<WorkProgress> progress, CancellationToken cancellationToken)
@@ -51,15 +59,19 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
 
             var totalDuration = plan.Passes.Sum(pass => pass.Duration);
             double doneBefore = 0;
-            string? language = null;
+            var preferredLanguage = TranscriptionLanguage.Preferred(_preferredLanguage?.Invoke());
+            progress.Report(new WorkProgress(0, LanguageCode: preferredLanguage, IsLanguageSelected: preferredLanguage is not null,
+                IsDetectingLanguage: preferredLanguage is null));
             var languages = new List<string>();
             var segmentsPerPass = new List<IReadOnlyList<TranscriptSegment>>();
             foreach (var pass in plan.Passes)
             {
                 var recognized = new List<RecognizedSegment>();
                 var passStart = doneBefore;
-                await foreach (var segment in RecognizeAsync(factory, pass.Path, language, seconds =>
-                    progress.Report(new WorkProgress((passStart + seconds) / Math.Max(1, totalDuration))), cancellationToken).ConfigureAwait(false))
+                await foreach (var segment in RecognizeAsync(factory, pass.Path, preferredLanguage, (seconds, language) =>
+                    progress.Report(new WorkProgress((passStart + seconds) / Math.Max(1, totalDuration),
+                        LanguageCode: language, IsLanguageSelected: preferredLanguage is not null,
+                        IsDetectingLanguage: language is null)), cancellationToken).ConfigureAwait(false))
                 {
                     recognized.Add(segment.Segment);
                     if (segment.Language is { Length: > 0 } detected) languages.Add(detected);
@@ -69,8 +81,6 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
                     .Select(TranscriptTextSanitizer.RemoveRecognitionLoop)
                     .Where(segment => heard is null || !TrackSilenceDetector.IsSilent(segment, heard))]);
                 doneBefore += pass.Duration;
-                // The microphone is heard in the language the call was in.
-                language ??= MostCommon(languages);
             }
 
             var (segments, speakers) = TranscriptionAssembly.Combine(plan, segmentsPerPass, await AcousticEchoCheckAsync(plan, loudness).ConfigureAwait(false));
@@ -87,7 +97,7 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
                     DateTimeOffset.UtcNow,
                     (DateTimeOffset.UtcNow - started).TotalSeconds,
                     plan.TrackMode),
-                MostCommon(languages),
+                preferredLanguage ?? MostCommon(languages),
                 speakers,
                 segments);
         }
@@ -136,22 +146,55 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
     private async IAsyncEnumerable<(RecognizedSegment Segment, string? Language)> RecognizeAsync(
         WhisperFactory factory,
         string path,
-        string? language,
-        Action<double> heard,
+        string? preferredLanguage,
+        Action<double, string?> heard,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
     {
         double offset = 0;
         await foreach (var chunk in _decoder.ReadMonoAsync(path, SampleRate, ChunkLength, cancellationToken).ConfigureAwait(false))
         {
-            await using var processor = Builder(factory, language).Build();
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var processor = Builder(factory, preferredLanguage).Build();
+            var language = preferredLanguage;
+            if (language is null && LanguageSample(chunk) is { Length: > 0 } sample)
+            {
+                var (detected, probability) = processor.DetectLanguageWithProbability(sample.Span);
+                if (detected is not null && probability >= 0.65f)
+                {
+                    language = detected;
+                    processor.ChangeLanguage(language);
+                }
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            heard(offset, language);
+
             await foreach (var segment in processor.ProcessAsync(chunk, cancellationToken).ConfigureAwait(false))
             {
-                yield return (WhisperSegments.Recognized(segment, offset), segment.Language);
-                heard(offset + segment.End.TotalSeconds);
+                if (!string.IsNullOrWhiteSpace(segment.Text))
+                    language ??= string.IsNullOrEmpty(segment.Language) ? null : segment.Language;
+                yield return (WhisperSegments.Recognized(segment, offset), language);
+                heard(offset + segment.End.TotalSeconds, language);
             }
             offset += (double)chunk.Length / SampleRate;
-            heard(offset);
+            heard(offset, language);
         }
+    }
+
+    // Ignore the quiet lead-in when picking a language. Keep the whole chunk for transcription
+    // so that word timestamps and the treatment of pauses and leading audio stay intact.
+    internal static ReadOnlyMemory<float> LanguageSample(float[] samples)
+    {
+        const int frameSize = SampleRate / 50;
+        const int sampleLength = 30 * SampleRate;
+        var threshold = MathF.Pow(10, 2 * TrackSilenceDetector.Threshold) * frameSize;
+        for (var start = 0; start + frameSize <= samples.Length; start += frameSize)
+        {
+            var energy = 0f;
+            for (var index = start; index < start + frameSize; index++)
+                energy += samples[index] * samples[index];
+            if (energy >= threshold) return samples.AsMemory(start, Math.Min(sampleLength, samples.Length - start));
+        }
+        return ReadOnlyMemory<float>.Empty;
     }
 
     /// <summary>The decoding Bardo uses on macOS: no prompt, greedy at 0 with temperature fallback, word timings.</summary>

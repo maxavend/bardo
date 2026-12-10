@@ -2,6 +2,7 @@ using System.Globalization;
 using Bardo.Domain;
 using Bardo.Downloads;
 using Bardo.Library;
+using Bardo.Transcription;
 
 namespace Bardo.Settings;
 
@@ -86,6 +87,33 @@ public sealed class SettingsViewModel : ObservableModel, IDisposable
             Update(current => current with { TranscriptionQuality = (TranscriptionQuality)Math.Clamp(value, 0, 1) });
             NotifyModels();
             ModelsChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    public string? TranscriptionLanguageCode
+    {
+        get => TranscriptionLanguage.Preferred(_preferences.Current.TranscriptionLanguageCode);
+        set => Update(current => current with { TranscriptionLanguageCode = TranscriptionLanguage.Preferred(value) });
+    }
+
+    public long? ModelDriveFreeBytes
+    {
+        get
+        {
+            try
+            {
+                return Path.GetPathRoot(_models.Downloader.Directory) is { Length: > 0 } root
+                    ? new DriveInfo(root).AvailableFreeSpace
+                    : null;
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return null;
+            }
         }
     }
 
