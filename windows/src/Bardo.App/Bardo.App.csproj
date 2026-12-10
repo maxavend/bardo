@@ -60,15 +60,15 @@
   </Target>
 
   <Target Name="PublishBardoMediaTools"
-          AfterTargets="ComputeFilesToPublish"
+          AfterTargets="Publish"
           DependsOnTargets="PrepareBardoMediaTools"
           Condition="'$(OS)' == 'Windows_NT' and '$(BardoMediaArchitecture)' != ''">
     <ItemGroup>
-      <ResolvedFileToPublish Include="$(TargetDir)ffmpeg\**\*">
-        <RelativePath>ffmpeg\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      </ResolvedFileToPublish>
+      <_BardoMediaTools Include="$(TargetDir)ffmpeg\*" />
     </ItemGroup>
+    <Copy SourceFiles="@(_BardoMediaTools)"
+          DestinationFolder="$([System.IO.Path]::Combine('$(PublishDir)', 'ffmpeg'))"
+          SkipUnchangedFiles="true" />
   </Target>
 
 </Project>
