@@ -12,23 +12,25 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$tag = 'autobuild-2026-12-04-12-45'
-$version = 'n8.1.4-3-gdda796fddf'
+# Upstream retains its last build of the month longer than daily builds.
+$tag = 'autobuild-2026-11-30-12-45'
+$version = 'n8.1.3-1018-g945159fc5b'
+$sourceRevision = '945159fc5b'
 $builds = @{
     x64 = @{
         Platform = 'win64'
-        Sha256 = 'b5b8b170e1f682e5e6da8a759cfd36d542cb910c233145a2f555da635d9540df'
+        Sha256 = 'ee25bbe9f737686b2184ff119cada3f3db3371e73d9a5839c63feaee84537d4e'
     }
     arm64 = @{
         Platform = 'winarm64'
-        Sha256 = 'f8ef41b06f329ee35ba42ce8375ccc1cf17144a9a954b19e7d07048cb89a7f11'
+        Sha256 = 'dde12c5d3b03a9c1d6aa1084fd792f3071da7009b4b518e51c34e5cddaaee503'
     }
 }
 $build = $builds[$Arch]
 $name = "ffmpeg-$version-$($build.Platform)-lgpl-shared-8.1"
 $distribution = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/$tag"
 $archiveUrl = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/$tag/$name.zip"
-$gplUrl = 'https://raw.githubusercontent.com/FFmpeg/FFmpeg/dda796fddf/COPYING.GPLv3'
+$gplUrl = "https://raw.githubusercontent.com/FFmpeg/FFmpeg/$sourceRevision/COPYING.GPLv3"
 $gplHash = '8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903'
 
 $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
@@ -73,7 +75,7 @@ Bardo starts FFmpeg and FFprobe as separate programs for audio conversion.
 Copyright (c) 2000-2026 the FFmpeg developers.
 This LGPL version 3 build uses shared FFmpeg libraries. See LICENSE.txt and COPYING.GPLv3.
 
-FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/dda796fddf
+FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/$sourceRevision
 Build scripts and dependency recipes: https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/$tag
 Upstream binary distribution: $distribution
 "@
