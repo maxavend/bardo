@@ -367,6 +367,10 @@
                                                         <FontIcon Glyph="&#xE838;" />
                                                     </AppBarButton.Icon>
                                                 </AppBarButton>
+                                                <AppBarButton
+                                                    x:Uid="CompressAudioButton"
+                                                    Click="OnCompressAudio"
+                                                    IsEnabled="{x:Bind Playback.IsAvailable, Mode=OneWay}" />
                                                 <AppBarSeparator />
                                                 <AppBarButton x:Uid="RecycleButton" Click="OnRecycle">
                                                     <AppBarButton.Icon>
@@ -498,11 +502,9 @@
                                                                 Style="{StaticResource CaptionTextBlockStyle}"
                                                                 Text="{x:Bind Time}" />
                                                         </StackPanel>
-                                                        <TextBlock
-                                                            IsTextSelectionEnabled="True"
-                                                            Style="{StaticResource BodyTextBlockStyle}"
-                                                            Text="{x:Bind Text}"
-                                                            TextWrapping="Wrap" />
+                                                        <controls:TranscriptPlaybackText
+                                                            Loaded="OnTranscriptPlaybackTextLoaded"
+                                                            Row="{x:Bind}" />
                                                         <!--  Moments marked during this turn  -->
                                                         <ItemsRepeater
                                                             Margin="0,8,0,0"
@@ -745,6 +747,7 @@
                 <app:SettingsView
                     x:Name="SettingsContent"
                     Grid.Row="1"
+                    StorageRequested="OnManageStorage"
                     ViewModel="{x:Bind Settings}"
                     Visibility="Collapsed" />
             </Grid>

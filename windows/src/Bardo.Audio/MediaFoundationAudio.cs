@@ -12,9 +12,13 @@ public sealed class MediaFoundationMetadataReader : IAudioMetadataReader
 {
     public AudioMetadata Read(string path)
     {
-        MediaFoundation.EnsureStarted();
         try
         {
+            if (PortableAudioFile.RequiresDecoding(path))
+            {
+                return AudioCompressionTranscoder.ProbeAsync(path).GetAwaiter().GetResult();
+            }
+            MediaFoundation.EnsureStarted();
             using var reader = new MediaFoundationReader(path);
             var format = reader.WaveFormat;
             var duration = reader.TotalTime.TotalSeconds;
@@ -51,8 +55,11 @@ public sealed class MediaFoundationDecoder : IAudioDecoder
         TimeSpan chunkLength,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        MediaFoundation.EnsureStarted();
-        using var reader = new MediaFoundationReader(path);
+        using var portable = PortableAudioFile.RequiresDecoding(path)
+            ? await PortableAudioFile.DecodeAsync(path, cancellationToken).ConfigureAwait(false)
+            : null;
+        if (portable is null) MediaFoundation.EnsureStarted();
+        using WaveStream reader = portable is null ? new MediaFoundationReader(path) : new WaveFileReader(portable.Path);
         var samples = SampleConversions.Resampled(SampleConversions.Mono(reader.ToSampleProvider()), sampleRate);
         var buffer = new float[Math.Max(1, (int)(sampleRate * chunkLength.TotalSeconds))];
         while (true)
@@ -62,6 +69,53 @@ public sealed class MediaFoundationDecoder : IAudioDecoder
             if (filled == 0) yield break;
             yield return buffer[..filled];
             if (filled < buffer.Length) yield break;
+        }
+    }
+}
+
+/// <summary>Provides seekable PCM for containers that require the bundled decoder.</summary>
+public sealed class PortableAudioFile : IDisposable
+{
+    private static readonly HashSet<string> PortableExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".opus", ".ogg", ".oga", ".amr", ".awb", ".3gp", ".3gpp", ".3g2",
+        ".aiff", ".aif", ".aifc", ".caf", ".m4b", ".mp4",
+    };
+
+    private PortableAudioFile(string path) => Path = path;
+
+    public string Path { get; }
+
+    public static bool RequiresDecoding(string source) => PortableExtensions.Contains(System.IO.Path.GetExtension(source));
+
+    public static async Task<PortableAudioFile> DecodeAsync(string source, CancellationToken cancellationToken)
+    {
+        var audio = new PortableAudioFile(System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"Bardo-audio-{Guid.NewGuid():N}.wav"));
+        try
+        {
+            await AudioCompressionTranscoder.DecodeToWaveAsync(source, audio.Path, cancellationToken).ConfigureAwait(false);
+            return audio;
+        }
+        catch
+        {
+            audio.Dispose();
+            throw;
+        }
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            File.Delete(Path);
+        }
+        catch (IOException)
+        {
+            // Windows may still be releasing a playback handle during shutdown.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Temporary audio cannot be removed when filesystem permissions change.
         }
     }
 }

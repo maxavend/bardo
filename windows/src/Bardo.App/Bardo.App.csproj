@@ -28,6 +28,11 @@
     <RuntimeIdentifier>win-$(Platform.ToLowerInvariant())</RuntimeIdentifier>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <BardoMediaArchitecture Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</BardoMediaArchitecture>
+    <BardoMediaArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">arm64</BardoMediaArchitecture>
+  </PropertyGroup>
+
   <ItemGroup>
     <Manifest Include="$(ApplicationManifest)" />
     <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
@@ -47,5 +52,23 @@
     <ProjectReference Include="..\Bardo.Audio\Bardo.Audio.csproj" />
     <ProjectReference Include="..\Bardo.Engines\Bardo.Engines.csproj" />
   </ItemGroup>
+
+  <Target Name="PrepareBardoMediaTools"
+          AfterTargets="Build"
+          Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true' and '$(BardoMediaArchitecture)' != ''">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\tools\audio\Install-FFmpeg.ps1&quot; -Arch $(BardoMediaArchitecture) -Output &quot;$(TargetDir)ffmpeg&quot;" />
+  </Target>
+
+  <Target Name="PublishBardoMediaTools"
+          AfterTargets="ComputeFilesToPublish"
+          DependsOnTargets="PrepareBardoMediaTools"
+          Condition="'$(OS)' == 'Windows_NT' and '$(BardoMediaArchitecture)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(TargetDir)ffmpeg\**\*">
+        <RelativePath>ffmpeg\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 
 </Project>
