@@ -68,6 +68,20 @@ export const windowsRelease: string | null =
 
 const download = (version: string, name: string) => `${repo}/releases/download/v${version}/${name}`
 
+const previewTag = "preview-1.3.0-20261210"
+const previewDownload = (name: string) => `${repo}/releases/download/${previewTag}/${name}`
+
+/** The public test build, attached to its own GitHub prerelease. */
+export const preview = {
+  version: "1.3.0",
+  release: `${repo}/releases/tag/${previewTag}`,
+  downloads: [
+    { name: "Windows x64", detail: "Intel o AMD", format: "EXE", size: "128 MB", href: previewDownload("Bardo-1.3.0-Setup-x64.exe") },
+    { name: "Windows ARM64", detail: "Snapdragon u otro procesador ARM", format: "EXE", size: "110 MB", href: previewDownload("Bardo-1.3.0-Setup-arm64.exe") },
+    { name: "Mac", detail: "Apple silicon", format: "DMG", size: "7,6 MB", href: previewDownload("Bardo-1.3.0-Test.dmg") },
+  ],
+}
+
 export const links = {
   repo,
   releases: `${repo}/releases`,

@@ -3,7 +3,7 @@ import { DownloadIcon } from "lucide-react"
 import Layout from "@/layouts/main.astro"
 import DownloadCta from "@/components/site/DownloadCta.astro"
 import { buttonVariants } from "@/components/ui/button"
-import { links, release, url, windowsRelease } from "@/lib/site"
+import { links, preview, release, url, windowsRelease } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 // Every computer Bardo runs on, so anyone can pick another one than the page guessed.
@@ -32,18 +32,23 @@ const computers = [
 ]
 
 const macSteps = [
-  { title: "Arrastra Bardo a Aplicaciones", text: "Abre el archivo <code>.dmg</code> y suelta el ícono de Bardo en la carpeta Aplicaciones." },
-  { title: "Ábrelo una vez", text: "macOS avisa porque Bardo aún no está notarizado por Apple, y no lo abre." },
+  { title: "Copia Bardo a Aplicaciones", text: "Abre el <code>.dmg</code> y arrastra el ícono de Bardo a la carpeta Aplicaciones." },
+  { title: "Abre Bardo desde Aplicaciones", text: "Si macOS avisa que no puede verificar Bardo, cierra el aviso. La app aún no está notarizada por Apple." },
   {
-    title: "Permite que se abra",
-    text: "En Ajustes del Sistema &rsaquo; Privacidad y seguridad, elige «Abrir de todos modos». Solo hace falta la primera vez.",
+    title: "Autoriza la primera apertura",
+    text: "En <strong>Configuración del Sistema &rsaquo; Privacidad y seguridad</strong>, busca el aviso de Bardo. Elige <strong>Abrir de todos modos</strong> y confirma.",
   },
 ]
 
 const windowsSteps = [
-  { title: "Abre el instalador", text: "Se instala solo para tu cuenta, sin pedir permisos de administrador." },
-  { title: "Deja que se ejecute", text: "Windows avisa porque Bardo aún no está firmado. Elige «Más información» y luego «Ejecutar de todas formas»." },
-  { title: "Búscalo en Inicio", text: "Bardo queda en el menú Inicio, y se desinstala desde Configuración &rsaquo; Aplicaciones sin borrar tus grabaciones." },
+  { title: "Abre el instalador", text: "Usa el <code>.exe</code> x64 en un PC Intel o AMD y el ARM64 en un PC con procesador ARM. Bardo se instala para tu cuenta." },
+  { title: "Confirma el aviso de Windows", text: "El instalador aún no tiene firma de editor. Si ves «Windows protegió su PC», elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>." },
+  { title: "Termina la instalación", text: "Sigue los pasos del instalador. Cuando termine, busca Bardo en el menú Inicio." },
+]
+
+const installGuides = [
+  { id: "instalar-windows", name: "Windows", requirements: "Windows 11 (22H2 o posterior)", steps: windowsSteps },
+  { id: "instalar-mac", name: "Mac", requirements: "Apple silicon y macOS 15 o posterior", steps: macSteps },
 ]
 
 const ways = [
@@ -69,7 +74,10 @@ const ways = [
           {windowsRelease ? "Para Mac y Windows. Se instala como cualquier app, con un paso más la primera vez." : "Se instala como cualquier app de Mac, con un paso más la primera vez."}
         </p>
         <DownloadCta hideOthers />
-        <a class="text-link text-sm" href={links.releases}>Todas las versiones</a>
+        <div class="flex flex-wrap gap-x-5 gap-y-3 text-sm">
+          <a class="text-link" href="#instalacion">Guía de instalación y versión de prueba</a>
+          <a class="text-link" href={links.releases}>Todas las versiones</a>
+        </div>
       </div>
     </div>
   </section>
@@ -114,19 +122,48 @@ const ways = [
     </div>
   </section>
 
-  <section class="shell py-16 max-sm:py-6" aria-labelledby="install-title">
-    <h2 id="install-title" class="mb-10 text-headline font-heading font-semibold">Instalar en tres pasos.</h2>
-    <div class={cn("grid gap-16 max-lg:gap-10", windowsRelease && "grid-cols-2 max-lg:grid-cols-1")}>
+  <section id="instalacion" class="shell scroll-mt-24 py-16 max-sm:py-8" aria-labelledby="install-title">
+    <div class="flex flex-col items-start gap-5">
+      <h2 id="install-title" class="text-headline font-heading font-semibold">Cómo instalar Bardo</h2>
+      <nav aria-label="Instrucciones por sistema" class="flex flex-wrap gap-3">
+        <a class={buttonVariants({ variant: "outline", size: "sm" })} href="#instalar-windows">En Windows</a>
+        <a class={buttonVariants({ variant: "outline", size: "sm" })} href="#instalar-mac">En Mac</a>
+      </nav>
+    </div>
+
+    <section id="version-de-prueba" class="mt-10 grid scroll-mt-24 grid-cols-[minmax(0,4fr)_minmax(0,7fr)] gap-16 border-y py-8 max-lg:grid-cols-1 max-lg:gap-5" aria-labelledby="preview-title">
+      <div class="flex flex-col items-start gap-3">
+        <h3 id="preview-title" class="text-title">Versión de prueba {preview.version}</h3>
+        <p class="max-w-[38ch] text-soft">Para probar las novedades de Windows, como la compresión de audio y la importación de notas de voz.</p>
+        <a class="text-link text-sm" href={preview.release}>Notas y archivos de verificación</a>
+      </div>
+      <ul class="divide-y" aria-label="Descargas de prueba">
+        {preview.downloads.map((download) => (
+          <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 first:pt-0 last:pb-0 max-sm:grid-cols-1 max-sm:gap-2">
+            <div class="flex flex-col gap-1">
+              <p class="font-semibold">{download.name}</p>
+              <p class="text-sm text-faint">{download.detail} · {download.format} · <span class="whitespace-nowrap tabular-nums">{download.size}</span></p>
+            </div>
+            <a class={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-sm:w-full")} href={download.href} aria-label={`Descargar la versión de prueba para ${download.name}`}>
+              <DownloadIcon data-icon="inline-start" aria-hidden="true" />
+              Descargar
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="mt-12 grid grid-cols-2 gap-16 max-lg:grid-cols-1 max-lg:gap-10">
       {
-        [
-          { name: "En Mac", steps: macSteps },
-          ...(windowsRelease ? [{ name: "En Windows", steps: windowsSteps }] : []),
-        ].map(group => (
-          <div class="flex flex-col gap-6">
-            {windowsRelease && <h3 class="text-title">{group.name}</h3>}
-            <ol class={cn("grid gap-8 max-lg:gap-0", windowsRelease ? "grid-cols-1 gap-0" : "grid-cols-3 max-lg:grid-cols-1")}>
+        installGuides.map(group => (
+          <div id={group.id} class="flex scroll-mt-24 flex-col gap-6">
+            <div class="flex flex-col gap-1">
+              <h3 class="text-title">{group.name}</h3>
+              <p class="text-sm text-faint">{group.requirements}</p>
+            </div>
+            <ol>
               {group.steps.map((step, i) => (
-                <li class={cn("flex gap-3 border-t pt-6 max-lg:pb-8", windowsRelease ? "flex-row items-baseline gap-5 pb-6" : "flex-col")}>
+                <li class="flex items-baseline gap-5 border-t py-6">
                   <span class="text-headline font-heading font-semibold text-faint tabular-nums" aria-hidden="true">
                     {i + 1}
                   </span>

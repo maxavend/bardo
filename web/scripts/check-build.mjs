@@ -39,8 +39,14 @@ for (const route of routes) {
   // Every download names the tag it comes from, and the file in it carries that same version.
   const downloads = [...html.matchAll(/href="https:\/\/github\.com\/maxavend\/bardo\/releases\/download\/([^"]+)"/g)].map(([, path]) => path)
   for (const path of downloads) {
-    const [, tag, name] = path.match(/^v(\d+\.\d+\.\d+)\/(.+)$/) ?? []
-    assert.ok(tag && (name === `Bardo-${tag}.dmg` || new RegExp(`^Bardo-${tag.replaceAll(".", "\\.")}-Setup-(x64|arm64)\\.exe$`).test(name)), `${route || "/"}: odd download ${path}`)
+    const preview = path.match(/^preview-(\d+\.\d+\.\d+)-\d{8}\/(.+)$/)
+    const [, version, name] = preview ?? path.match(/^v(\d+\.\d+\.\d+)\/(.+)$/) ?? []
+    const allowedFiles = [
+      `Bardo-${version}${preview ? "-Test" : ""}.dmg`,
+      `Bardo-${version}-Setup-x64.exe`,
+      `Bardo-${version}-Setup-arm64.exe`,
+    ]
+    assert.ok(version && allowedFiles.includes(name), `${route || "/"}: odd download ${path}`)
   }
   if (route === "" || route === "descargar") assert.ok(downloads.some(path => path.endsWith(".dmg")), `${route || "/"}: no Mac download`)
 
