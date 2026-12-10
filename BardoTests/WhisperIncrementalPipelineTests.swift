@@ -20,6 +20,22 @@ final class WhisperIncrementalPipelineTests: XCTestCase {
         XCTAssertEqual(profile.concurrentWorkerCount, 4)
     }
 
+    func testLanguageFeedbackArrivesBeforeSegmentsAndKeepsTheFirstDetection() throws {
+        let buffer = TranscriptionLiveBuffer(recordingID: UUID(), audioDuration: 30)
+
+        let detected = try XCTUnwrap(buffer.recordDetectedLanguage("es"))
+        XCTAssertEqual(detected.language, .detected("es"))
+        XCTAssertTrue(detected.segments.isEmpty)
+        XCTAssertNil(buffer.recordDetectedLanguage("en"))
+        XCTAssertEqual(buffer.snapshot().language, .detected("es"))
+
+        let fixed = TranscriptionLiveBuffer(
+            recordingID: UUID(), audioDuration: 30, language: .selected("es")
+        )
+        XCTAssertNil(fixed.recordDetectedLanguage("en"))
+        XCTAssertEqual(fixed.snapshot().language, .selected("es"))
+    }
+
     func testLiveBufferSortsDiscoveredSegmentsAndTracksAudioProgress() {
         let recordingID = UUID()
         let buffer = TranscriptionLiveBuffer(recordingID: recordingID, audioDuration: 20)

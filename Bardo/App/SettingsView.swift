@@ -43,6 +43,7 @@ struct SettingsView: View {
     @AppStorage(TranscriptionTrackMode.defaultsKey) private var trackModeRaw = TranscriptionTrackMode.perTrack.rawValue
     @AppStorage(LocalSpeakerName.defaultsKey) private var localSpeakerName = ""
     @AppStorage(TranscriptionEngine.defaultsKey) private var engineRaw = TranscriptionEngine.default.rawValue
+    @AppStorage(TranscriptionLanguage.defaultsKey) private var transcriptionLanguage = ""
     @AppStorage(AudioEncodingPreferences.presetKey) private var qualityRaw = AudioQualityPreset.default.rawValue
     @AppStorage(AudioEncodingPreferences.formatKey) private var formatRaw = AudioStorageFormat.default.rawValue
     @StateObject private var devices = AudioDeviceCatalog()
@@ -291,9 +292,36 @@ struct SettingsView: View {
                 Text("Es el mismo con cualquier forma de transcribir.")
             }
 
-            Section("Idioma") {
-                LabeledContent("Idioma de la conversación", value: "Detectar automáticamente")
-                Text("Bardo reconoce el idioma a partir del audio y mantiene la transcripción en ese idioma.")
+            Section {
+                if selectedEngine == .apple {
+                    LabeledContent("Idioma de transcripción", value: "Idioma del Mac")
+                } else {
+                    Picker("Idioma de transcripción", selection: $transcriptionLanguage) {
+                        Text("Detectar automáticamente").tag("")
+                        ForEach(TranscriptionLanguage.choices.sorted(by: languageComesBefore), id: \.self) { code in
+                            Text(TranscriptionLanguage.displayName(code)).tag(code)
+                        }
+                    }
+                }
+            } header: {
+                Text("Idioma")
+            } footer: {
+                Text(selectedEngine == .apple
+                    ? "Elige Equilibrado o Preciso para detectar el idioma del audio o elegir uno."
+                    : "El ajuste se usa en la próxima transcripción. Puedes fijar el idioma si la detección no acierta.")
+            }
+
+            Section("IA local en este Mac") {
+                LabeledContent("Compatibilidad", value: "Este Mac admite la IA local")
+                let memory = ProcessInfo.processInfo.physicalMemory
+                let memoryGB = Double(memory) / 1_073_741_824
+                LabeledContent("Memoria", value: "\(memoryGB.formatted()) GB")
+                if let capacity = try? TranscriptionModelManager.systemAvailableCapacity(at: .applicationSupportDirectory) {
+                    LabeledContent("Espacio libre estimado", value: ByteCountFormatter.string(fromByteCount: capacity, countStyle: .file))
+                }
+                Text(memory >= WhisperPerformanceProfile.sixteenGigabyteThreshold
+                    ? "Buen margen de memoria. Parte con Equilibrado para comprobar la velocidad."
+                    : "Equilibrado usa el modelo más ligero. Las grabaciones largas pueden tardar más.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -315,6 +343,11 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding(.top, 8)
+    }
+
+    private func languageComesBefore(_ first: String, _ second: String) -> Bool {
+        TranscriptionLanguage.displayName(first).localizedStandardCompare(TranscriptionLanguage.displayName(second))
+            == .orderedAscending
     }
 
     private var storageTab: some View {

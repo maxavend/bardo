@@ -140,8 +140,11 @@ struct TranscriptionProgressPanel: View {
                 stageElapsed: panel.stageStartedAt.map { now.timeIntervalSince($0) } ?? 0
             )
             line = TranscriptionProgressCopy.thinkingLine(for: context)
-            detail = TranscriptionProgressCopy.detail(for: context)
-            note = TranscriptionProgressCopy.note(for: context)
+            let language = stage == .transcribing
+                ? panel.live?.language?.title ?? String(localized: "Detectando el idioma…")
+                : nil
+            detail = language ?? TranscriptionProgressCopy.detail(for: context)
+            note = language ?? TranscriptionProgressCopy.note(for: context)
             figures = TranscriptionProgressCopy.figures(for: context)
         }
     }

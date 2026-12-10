@@ -145,6 +145,32 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="TranscriptionLanguageTitle" VerticalAlignment="Center" TextWrapping="WrapWholeWords" />
+                <ComboBox
+                    x:Name="TranscriptionLanguageBox"
+                    x:Uid="TranscriptionLanguageBox"
+                    Grid.Column="1"
+                    MinWidth="200"
+                    VerticalAlignment="Center"
+                    DisplayMemberPath="Name"
+                    SelectionChanged="OnLanguageChanged" />
+            </Grid>
+            <Grid Style="{StaticResource SettingsCardStyle}">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="AiCompatibilityTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock x:Name="AiCompatibilitySummary" TextWrapping="WrapWholeWords" />
+                    <TextBlock
+                        x:Name="AiCompatibilityDetails"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="WrapWholeWords" />
+                </StackPanel>
+            </Grid>
+            <Grid Style="{StaticResource SettingsCardStyle}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Uid="ModelTitle" TextWrapping="WrapWholeWords" />
                     <TextBlock

@@ -21,6 +21,7 @@ struct TranscriptionLiveSnapshot: Equatable, Sendable {
     let provisionalText: String
     let processedAudioTime: TimeInterval
     let audioDuration: TimeInterval
+    var language: TranscriptionLanguageFeedback? = nil
 
     var fractionCompleted: Double {
         guard audioDuration.isFinite, audioDuration > 0 else { return 0 }
@@ -223,15 +224,31 @@ final class TranscriptionLiveBuffer: @unchecked Sendable {
     private let passCount: Int
     private var segmentsByKey: [SegmentKey: TranscriptSegment] = [:]
     private var provisionalText = ""
+    private var language: TranscriptionLanguageFeedback?
     private var pass = 0
     private var passProcessedTime: TimeInterval = 0
 
     /// `passCount` is how many times the timeline is listened to: once for one track,
     /// twice when the microphone and the Mac's audio are transcribed apart.
-    init(recordingID: Recording.ID, audioDuration: TimeInterval, passCount: Int = 1) {
+    init(
+        recordingID: Recording.ID,
+        audioDuration: TimeInterval,
+        passCount: Int = 1,
+        language: TranscriptionLanguageFeedback? = nil
+    ) {
         self.recordingID = recordingID
         self.audioDuration = audioDuration
         self.passCount = max(1, passCount)
+        self.language = language
+    }
+
+    /// Publish the first detected language as soon as the decoder reports it.
+    func recordDetectedLanguage(_ code: String) -> TranscriptionLiveSnapshot? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard language == nil else { return nil }
+        language = .detected(code)
+        return makeSnapshot()
     }
 
     /// Starts listening to the timeline again for the next track.
@@ -301,7 +318,8 @@ final class TranscriptionLiveBuffer: @unchecked Sendable {
             segments: sortedSegments,
             provisionalText: provisionalText,
             processedAudioTime: processedAudioTime,
-            audioDuration: audioDuration
+            audioDuration: audioDuration,
+            language: language
         )
     }
 }
@@ -607,10 +625,13 @@ actor WhisperTranscriptionService: RecordingTranscribing {
         let chosen = engineChoice()
         let modelManager = manager(for: chosen)
         let useApple = chosen == .apple && chosen.isSupported
+        let preferredLanguage = useApple ? nil : TranscriptionLanguage.preferred()
+        var appleLanguage: String?
 
         var loadedEngine: WhisperKit?
         if useApple {
             if #available(macOS 26.0, *) {
+                appleLanguage = try await AppleSpeechTranscriber.locale().language.languageCode?.identifier
                 try await AppleSpeechTranscriber.prepare { fraction in
                     progress(.init(stage: .preparingModel, fractionCompleted: Self.clamped(fraction)))
                 }
@@ -638,12 +659,21 @@ actor WhisperTranscriptionService: RecordingTranscribing {
         progress(.init(stage: .transcribing, fractionCompleted: 0))
         Self.logger.notice("Whisper is listening after \(ProcessInfo.processInfo.systemUptime - overallStart, format: .fixed(precision: 1)) s")
 
-        let options = Self.decodingOptions(for: performanceProfile)
+        var options = Self.decodingOptions(for: performanceProfile)
+        if let preferredLanguage {
+            options.language = preferredLanguage
+            options.detectLanguage = false
+        }
         let audioInputOptions = Self.audioInputOptions(for: performanceProfile)
+        let languageTokens = options.detectLanguage
+            ? Self.languageCodesByToken(from: loadedEngine?.tokenizer)
+            : [:]
         let liveBuffer = TranscriptionLiveBuffer(
             recordingID: recording.id,
             audioDuration: duration,
-            passCount: plan.passes.count
+            passCount: plan.passes.count,
+            language: appleLanguage.map(TranscriptionLanguageFeedback.system)
+                ?? preferredLanguage.map(TranscriptionLanguageFeedback.selected)
         )
         let provisionalRateLimiter = TranscriptionLiveRateLimiter()
         liveUpdate(liveBuffer.snapshot())
@@ -661,11 +691,8 @@ actor WhisperTranscriptionService: RecordingTranscribing {
             try checkCancellation(cancellation)
             liveUpdate(liveBuffer.beginPass(index))
 
-            // The Mac's audio is heard first, so the microphone's echo of it stays out
-            // of the live view as well as the result, and the microphone is decoded in
-            // the conversation's language: a quiet echo is otherwise easily taken for
-            // English and translated.
-            var passOptions = options
+            // Process the Mac's audio first so acoustic and text matching can remove
+            // its echo from the microphone. Each track still detects its own language.
             let isHeard = Self.heardCheck(for: loudness[index])
             let isEcho: @Sendable (TranscriptSegment) -> Bool
             if pass.source == .microphone {
@@ -673,10 +700,6 @@ actor WhisperTranscriptionService: RecordingTranscribing {
                 isAcousticEcho = Self.acousticEchoCheck(for: plan, loudness: loudness)
                 let acoustic = isAcousticEcho
                 isEcho = { TrackTranscriptMerger.isEcho($0, of: heardOnSystem) || acoustic($0) }
-                if let language = Self.dominantLanguage(of: heardOnSystem) {
-                    passOptions.language = language
-                    passOptions.detectLanguage = false
-                }
             } else {
                 isEcho = { _ in false }
             }
@@ -708,10 +731,16 @@ actor WhisperTranscriptionService: RecordingTranscribing {
             let passResults = try await whisper.transcribe(
                 audioPath: pass.url.path,
                 audioInputOptions: audioInputOptions,
-                decodeOptions: passOptions,
+                decodeOptions: options,
                 callback: { update in
                     if cancellation.isCancelled {
                         return false
+                    }
+
+                    if !update.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                       let code = update.tokens.prefix(8).compactMap({ languageTokens[$0] }).first,
+                       let languageSnapshot = liveBuffer.recordDetectedLanguage(code) {
+                        liveUpdate(languageSnapshot)
                     }
 
                     let snapshot = liveBuffer.updateProvisionalText(update.text)
@@ -754,7 +783,8 @@ actor WhisperTranscriptionService: RecordingTranscribing {
 
         // Whisper's own label can name the language of an early, nearly silent window;
         // the recognised text says which language the conversation was in.
-        let language = Self.dominantLanguage(of: segments) ?? results.lazy.map(\.language).first { !$0.isEmpty }
+        let language = preferredLanguage ?? appleLanguage
+            ?? Self.dominantLanguage(of: segments) ?? results.lazy.map(\.language).first { !$0.isEmpty }
         let selection = useApple ? TranscriptionEngine.apple.selection : await modelManager.selectedSelection()
         let elapsed = max(0, ProcessInfo.processInfo.systemUptime - overallStart)
         let transcript = Transcript(
@@ -821,6 +851,14 @@ actor WhisperTranscriptionService: RecordingTranscribing {
             return { _ in false }
         }
         return { TrackEchoDetector.isEcho($0, microphone: microphone, system: system) }
+    }
+
+    private nonisolated static func languageCodesByToken(from tokenizer: (any WhisperTokenizer)?) -> [Int: String] {
+        guard let tokenizer else { return [:] }
+        return tokenizer.allLanguageTokens.reduce(into: [:]) { codes, id in
+            guard let token = tokenizer.convertIdToToken(id), token.hasPrefix("<|"), token.hasSuffix("|>") else { return }
+            codes[id] = String(token.dropFirst(2).dropLast(2))
+        }
     }
 
     /// The language most of the text is in, as a Whisper language code.

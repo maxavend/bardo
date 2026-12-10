@@ -153,4 +153,13 @@
   <data name="ListenButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Choose who to hear</value></data>
   <data name="ListenTitle" xml:space="preserve"><value>Listen to</value></data>
   <data name="ListenFooter" xml:space="preserve"><value>What the others say is skipped.</value></data>
+  <data name="TranscriptionLanguageTitle.Text" xml:space="preserve"><value>Transcription language</value></data>
+  <data name="TranscriptionLanguageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Transcription language</value></data>
+  <data name="TranscriptionLanguageAuto" xml:space="preserve"><value>Detect automatically</value></data>
+  <data name="AiCompatibilityTitle.Text" xml:space="preserve"><value>Local AI on this PC</value></data>
+  <data name="AiCompatibilityCheckCpu" xml:space="preserve"><value>CPU compatibility needs a check. Whisper on the CPU needs AVX2 and FMA.</value></data>
+  <data name="AiCompatibilityHeadroom" xml:space="preserve"><value>Good memory headroom. Start with Turbo to gauge speed on this PC.</value></data>
+  <data name="AiCompatibilityTurbo" xml:space="preserve"><value>Turbo is recommended for this memory profile. Longer recordings may take more time.</value></data>
+  <data name="AiCompatibilityMemory" xml:space="preserve"><value>{0} · {1:0.#} GB of memory available to Bardo</value></data>
+  <data name="AiCompatibilityStorage" xml:space="preserve"><value>{0:0.#} GB free for models</value></data>
 </root>
