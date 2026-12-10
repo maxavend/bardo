@@ -1,5 +1,6 @@
 using Bardo.Audio;
 using Bardo.Domain;
+using Bardo.Library;
 using Bardo.Persistence;
 using Bardo.Serialization;
 

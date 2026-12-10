@@ -94,7 +94,7 @@ internal sealed class PreviewSample : IDisposable
 
     private void OnMediaOpened(MediaPlayer sender, object args)
     {
-        var source = sender.Source;
+        var source = sender.Source as MediaSource;
         _dispatcher.TryEnqueue(() =>
         {
             if (_pendingSource is null || _pendingSource != source || _pendingSource != _source) return;
