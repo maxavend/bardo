@@ -30,6 +30,8 @@ public sealed record Preferences
     public TranscriptionTrackMode TrackMode { get; init; } = TranscriptionTrackMode.PerTrack;
     public TranscriptionQuality TranscriptionQuality { get; init; } = TranscriptionQuality.Balanced;
 
+    public string? TranscriptionLanguageCode { get; init; }
+
     /// <summary>The microphone to record from; none means the one Windows uses for calls.</summary>
     public string? MicrophoneDeviceId { get; init; }
 

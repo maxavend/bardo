@@ -6,6 +6,7 @@ using Bardo.Persistence;
 using Bardo.Resources;
 using Bardo.Serialization;
 using Bardo.Settings;
+using Bardo.Transcription;
 
 namespace Bardo.Library;
 
@@ -537,7 +538,13 @@ public sealed class LibraryViewModel : ObservableModel, IDisposable
         // A report can arrive after the work ends; it must not bring the work back.
         var progress = new Progress<WorkProgress>(update =>
         {
-            if (_work == cancellation) SetWork(recording.Id, update.Stage ?? description, Math.Clamp(update.Fraction, 0, 1));
+            if (_work != cancellation) return;
+            var status = update.LanguageCode is { } language
+                ? update.IsLanguageSelected
+                    ? Strings.TranscribingInLanguage(TranscriptionLanguage.DisplayName(language))
+                    : Strings.DetectedTranscriptionLanguage(TranscriptionLanguage.DisplayName(language))
+                : update.IsDetectingLanguage ? Strings.DetectingTranscriptionLanguage : update.Stage ?? description;
+            SetWork(recording.Id, status, Math.Clamp(update.Fraction, 0, 1));
         });
         try
         {

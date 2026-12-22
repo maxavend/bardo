@@ -24,7 +24,9 @@ internal sealed class EngineHost(LibraryViewModel library, ModelSetup models, Pr
 
         _transcriber?.Dispose();
         _transcriber = models.IsReady(whisper)
-            ? new WhisperTranscriber(models.PathFor(whisper[0]), quality, library.RecordingStore, _decoder, () => preferences.Current.TrackMode)
+            ? new WhisperTranscriber(
+                models.PathFor(whisper[0]), quality, library.RecordingStore, _decoder,
+                () => preferences.Current.TrackMode, () => preferences.Current.TranscriptionLanguageCode)
             : null;
         library.Transcriber = _transcriber;
 
