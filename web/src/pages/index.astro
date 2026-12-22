@@ -89,29 +89,25 @@ const privacy = [
         <p class="max-w-[46ch] text-lead text-balance text-soft">Sin escucharla entera: cada voz tiene su nombre y cada frase se puede buscar.</p>
       </div>
 
-      <!-- Each way back sits with its own picture: the player at full width, then the sheet and the search at their real size. -->
-      <div class="flex flex-col gap-8 max-sm:gap-6" data-reveal data-reveal-delay="1">
-        <div class="t-skel image-skel image-skel-player" data-image-reveal data-state="loading">
-          <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
-          <picture class="t-skel-content block">
-            <source media="(max-width: 40rem)" srcset={url("assets/capturas/reproductor-completo-960.webp")} width="960" height="600" />
-            <img
-              class="h-auto w-full shadow-float rounded-capture"
-              src={url("assets/capturas/reproductor.webp")}
-              width="2400"
-              height="1500"
-              alt="El reproductor: la onda de una reunión coloreada por hablante y la frase que suena, resaltada palabra por palabra"
-              loading="lazy" decoding="async"
-            />
-          </picture>
+      <!-- A bento: the player across the top, then the sheet and the search. One corner radius and one gap for all three.
+           On phones the player gets a margin in its own grey, so the corners do not cut its window buttons. -->
+      <div class="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-6 max-lg:grid-cols-1 max-sm:gap-4">
+        <div class="col-span-full" data-reveal data-reveal-delay="1">
+          <div class="t-skel image-skel [--capture-radius:28px] max-sm:bg-[rgb(35_35_35)] max-sm:p-2.5 max-sm:[--capture-radius:1.35rem]" data-image-reveal data-state="loading">
+            <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
+            <picture class="t-skel-content block">
+              <source media="(max-width: 40rem)" srcset={url("assets/capturas/reproductor-completo-960.webp")} width="960" height="600" />
+              <img
+                class="h-auto w-full"
+                src={url("assets/capturas/reproductor.webp")}
+                width="2400"
+                height="1500"
+                alt="El reproductor: la onda de una reunión coloreada por hablante y la frase que suena, resaltada palabra por palabra"
+                loading="lazy" decoding="async"
+              />
+            </picture>
+          </div>
         </div>
-        <div class="mx-auto flex flex-col items-center gap-2 text-center max-sm:items-start max-sm:text-left">
-          <h3 class="text-title">Escúchala con subtítulos</h3>
-          <p class="max-w-[46ch] text-balance text-soft">La onda se colorea por voz, cada palabra se enciende al sonar y los silencios se saltan.</p>
-        </div>
-      </div>
-
-      <div class="mt-20 grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-6 max-lg:mt-16 max-lg:grid-cols-1 max-sm:mt-10">
         <article class="flex flex-col justify-between gap-10 rounded-[28px] bg-ground-3 p-10 max-sm:gap-6 max-sm:rounded-2xl max-sm:p-5" data-reveal>
           <div class="flex flex-col gap-2">
             <h3 class="text-title">Cada voz, con su nombre</h3>

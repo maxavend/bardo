@@ -225,7 +225,7 @@ An opaque ink pill, sticky, 56px tall, capped at 60rem, with a hairline border. 
 
 ### Page structure (home)
 1. **Escribe**: yellow hero, then live transcription and reading on ink.
-2. **Vuelve a cualquier conversación**: the player at full width with its text under it; below, two 28px panels on ground-3, each with its text and its picture (participants, search). Captures never overlap: they share one dark and blur together.
+2. **Vuelve a cualquier conversación**: a bento of three tiles with one radius (28px, 21.6px on phones) and one gap (24px, 16px on phones): the player across the top without text (on phones with a 10px margin in the capture's own grey, so the corners never cut its window buttons), then two panels on ground-3, each with its text and its picture (participants, search). Captures never overlap: they share one dark and blur together.
 3. **Nada sale de tu Mac**: yellow, three facts.
 4. **También en Windows**: text and download on the left, the reading pane on the right.
 5. Close: vertical logo, one line, the download.
@@ -242,7 +242,7 @@ The hero waveform and conversation are the authored motion; both stop off screen
 - **Don't** crop captures through sentences or buttons.
 
 ### Phone composition refinements
-Keep all app captures inside the shell padding and preserve their natural aspect ratio. At widths below 40rem, every app capture uses the same 4px radius so corners remain consistent without hiding toolbar controls. Use 24px vertical padding for regular sections (48px between adjacent content blocks), 24px between text and image, and 32px before feature lists. The yellow privacy chapter keeps 48px inner padding. Do not make every screenshot the same width: secondary sheets and search sit inside their panels, up to the real sizes above.
+Keep all app captures inside the shell padding and preserve their natural aspect ratio. At widths below 40rem, every app capture except the bento's player uses the same 4px radius so corners remain consistent without hiding toolbar controls. Use 24px vertical padding for regular sections (48px between adjacent content blocks), 24px between text and image, and 32px before feature lists. The yellow privacy chapter keeps 48px inner padding. Do not make every screenshot the same width: secondary sheets and search sit inside their panels, up to the real sizes above.
 
 On phones, do not reserve classic scrollbar tracks: `scrollbar-width: none` and the WebKit scrollbar fallback let section backgrounds span the full viewport. Keep the internal 20px shell padding on both sides of text and captures. Vertical scrolling remains native. Phone navigation now uses the normal shell gutter, the horizontal logo at 34px and an icon-only native navigation disclosure; do not squeeze the desktop link row onto a phone. Use the Apple-style square-and-up-arrow share icon.
 

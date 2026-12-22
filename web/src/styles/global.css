@@ -429,7 +429,6 @@
 @keyframes image-skel-shimmer {
   to { background-position-x: -220%; }
 }
-.image-skel-player { border-radius: var(--capture-radius); }
 
 @media (prefers-reduced-motion: reduce) {
   .image-skel-shimmer { animation: none !important; }
