@@ -469,8 +469,10 @@
 /* Browser chrome gets a stable opaque edge; interactive content respects every inset. */
 .browser-theme-edge { background-color: var(--ground); position: fixed; inset: 0 0 auto; height: max(12px, env(safe-area-inset-top, 0px)); z-index: 39; pointer-events: none; }
 header.sticky { padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
-/* The canvas exposed below the final page edge matches Footer.astro. */
-html { background-color: var(--ground-2); }
+/* The canvas exposed past the page's edges: the top's colour, or Footer.astro's while it is in view (canvas-edge.ts). */
+html { background-color: var(--ground); }
+html[data-canvas="yellow"] { background-color: var(--yellow); }
+html[data-at-footer] { background-color: var(--ground-2); }
 body > footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media print { .browser-theme-edge { display: none; } }
 header.sticky { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }

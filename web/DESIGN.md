@@ -221,7 +221,7 @@ On Descargar, "Elige tu equipo" is a ledger of the computers Bardo runs on (Mac,
 A row of 10px round dots in the speaker hues followed by the speaker's name in soft 14px text, placed beside the capture it describes.
 
 ### Navigation
-An opaque ink pill, sticky, 56px tall, capped at 60rem, with a hairline border. It is opaque because its text must read over yellow and ink. The home hero runs under it (`-mt-17 pt-17`). The strip above it and the browser's `theme-color` follow the section below (`src/scripts/edge-surface.ts`).
+An opaque ink pill, sticky, 56px tall, capped at 60rem, with a hairline border. It is opaque because its text must read over yellow and ink. The home hero runs under it (`-mt-17 pt-17`). The strip above it and the browser's `theme-color` follow the section below (`src/scripts/edge-surface.ts`). Pulling past the top shows the same colour as the top of the page; past the bottom, the footer's (`src/scripts/canvas-edge.ts`).
 
 ### Page structure (home)
 1. **Escribe**: yellow hero, then live transcription and reading on ink.
