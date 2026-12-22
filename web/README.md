@@ -74,32 +74,4 @@ Pages instala las dependencias desde `package-lock.json` antes de compilar. Si e
 
 Para que cada release publicado actualice las descargas, crear un *Deploy Hook* de la rama `main` en el proyecto de Pages y guardarlo como secreto `CLOUDFLARE_PAGES_DEPLOY_HOOK` del repositorio. El flujo `Website` también se puede lanzar a mano desde Actions.
 
-El dominio es `parlans.maxavend.com`: se añade como *Custom domain* del proyecto de Pages y es la URL `site` de `astro.config.mjs`. De ahí salen las URL canónicas, la imagen para compartir, `sitemap.xml` y `robots.txt`; `check:build` también la comprueba. Verificar en producción: las cabeceras de `_headers` en `/` y en un archivo de `/_astro/`, HTTPS, la compresión, y que los enlaces de descarga de la portada y de `/descargar` respondan.
-
-## Pasar de bardodesktop.maxavend.com a parlans.maxavend.com
-
-Todo esto se hace a mano en Cloudflare. El archivo `_redirects` de Pages [no admite redirecciones por dominio](https://developers.cloudflare.com/pages/configuration/redirects/#advanced-redirects), así que la 301 es una regla de la zona `maxavend.com`.
-
-1. **Añadir el dominio nuevo antes de fusionar la web.** Workers & Pages › el proyecto › Custom domains › Set up a custom domain › `parlans.maxavend.com`. Cloudflare crea el registro DNS. Esperar a que diga *Active*.
-2. **Fusionar y publicar la web.** Comprobar `https://parlans.maxavend.com/` y sus tres páginas.
-3. **Crear la redirección.** Zona `maxavend.com` › Rules › Overview › Create rule › Redirect Rule:
-
-   | Campo | Valor |
-   |---|---|
-   | Rule name | `bardodesktop a parlans` |
-   | When incoming requests match | Wildcard pattern |
-   | Request URL | `http*://bardodesktop.maxavend.com/*` |
-   | Target URL | `https://parlans.maxavend.com/${2}` |
-   | Status code | `301` |
-   | Preserve query string | Activado |
-
-   `${2}` es la ruta: el primer `*` corresponde a `http*`.
-4. **No borrar el registro DNS de `bardodesktop`.** Debe seguir existiendo y con proxy (nube naranja); sin él, la regla no recibe tráfico.
-5. **Comprobar las rutas:**
-
-   ```sh
-   for ruta in "" descargar/ novedades/ "privacidad/?a=1"; do curl -sI "https://bardodesktop.maxavend.com/$ruta" | grep -iE "^(HTTP|location)"; done
-   ```
-
-   Cada una debe responder `301` y `location: https://parlans.maxavend.com/` con la misma ruta.
-6. **Buscadores:** añadir el dominio nuevo en Search Console, enviar `sitemap.xml` y mantener la redirección al menos un año.
+El dominio es `bardodesktop.maxavend.com`, el mismo de siempre aunque la app ahora se llame Parlans: se añade como *Custom domain* del proyecto de Pages y es la URL `site` de `astro.config.mjs`. De ahí salen las URL canónicas, la imagen para compartir, `sitemap.xml` y `robots.txt`; `check:build` también la comprueba. Verificar en producción: las cabeceras de `_headers` en `/` y en un archivo de `/_astro/`, HTTPS, la compresión, y que los enlaces de descarga de la portada y de `/descargar` respondan.

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 
 const root = resolve("dist")
-const site = "https://parlans.maxavend.com"
+const site = "https://bardodesktop.maxavend.com"
 const routes = ["", "descargar", "privacidad", "novedades"]
 
 for (const route of routes) {
