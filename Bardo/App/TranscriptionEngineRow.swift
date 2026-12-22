@@ -17,7 +17,7 @@ struct TranscriptionEngineRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                .foregroundStyle(isSelected ? AnyShapeStyle(BardoColor.accent) : AnyShapeStyle(.tertiary))
                 .padding(.top, 1)
                 .accessibilityHidden(true)
 
@@ -144,14 +144,14 @@ struct TranscriptionEngineRow: View {
     }
 }
 
-/// Marks the suggested choice in the accent colour, so it stands out from the rest.
+/// Marks the suggested choice in the brand yellow, so it stands out from the rest.
 struct RecommendedBadge: View {
     var body: some View {
         Text("Recomendado")
             .font(.caption2.weight(.bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(BardoColor.onBrand)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
-            .background(Color.accentColor, in: .capsule)
+            .background(BardoColor.brand, in: .capsule)
     }
 }

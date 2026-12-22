@@ -81,15 +81,15 @@ enum RecordingDiarizationError: Error, LocalizedError, Equatable, Sendable {
         case .noManagedAudio(let id):
             return String(localized: "Recording \(id.uuidString) has no readable managed audio to diarize.")
         case .combinedAudioUnavailable:
-            return String(localized: "The combined System Audio + Microphone track is unavailable. Bardo preserved the original tracks; regenerate the conversation mix before identifying speakers.")
+            return String(localized: "The combined System Audio + Microphone track is unavailable. Parlans preserved the original tracks; regenerate the conversation mix before identifying speakers.")
         case .invalidDuration:
-            return String(localized: "Bardo could not determine a valid audio duration for speaker identification.")
+            return String(localized: "Parlans could not determine a valid audio duration for speaker identification.")
         case .noSpeakerActivity:
             return String(localized: "SpeakerKit completed without finding any speaker activity.")
         case .speakerModelsUnavailable:
-            return String(localized: "Bardo could not download or verify the private SpeakerKit models. Check the connection and try again.")
+            return String(localized: "Parlans could not download or verify the private SpeakerKit models. Check the connection and try again.")
         case .speakerModelsNotLoaded:
-            return String(localized: "Bardo could not load the private SpeakerKit models. Reset the SpeakerKit models and download them again.")
+            return String(localized: "Parlans could not load the private SpeakerKit models. Reset the SpeakerKit models and download them again.")
         }
     }
 }

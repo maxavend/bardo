@@ -420,9 +420,11 @@ private struct HeardPassage: View {
         let position = playback.position
         var text = AttributedString()
         for (index, word) in segment.words.enumerated() {
-            var piece = AttributedString((index == 0 ? "" : " ") + word.text.trimmingCharacters(in: .whitespaces))
+            if index > 0 { text += AttributedString(" ") }
+            var piece = AttributedString(word.text.trimmingCharacters(in: .whitespaces))
             if position >= word.startTime && position <= word.endTime {
-                piece.foregroundColor = .accentColor
+                piece.backgroundColor = BardoColor.brand
+                piece.foregroundColor = BardoColor.onBrand
             } else if position > word.endTime {
                 piece.foregroundColor = .primary
             } else {

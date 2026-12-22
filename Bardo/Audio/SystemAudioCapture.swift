@@ -132,7 +132,7 @@ enum SystemAudioCaptureError: Error, LocalizedError, Equatable, Sendable {
         case .noAudioSamples(let source):
             return String(localized: "No readable \(source) audio samples were received.")
         case .writer(let message):
-            return String(localized: "Bardo could not write captured audio: \(message)")
+            return String(localized: "Parlans could not write captured audio: \(message)")
         case .screenCapture(let message):
             return String(localized: "ScreenCaptureKit could not continue: \(message)")
         case .systemAudio(let message):

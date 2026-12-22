@@ -101,7 +101,7 @@ private struct WelcomePage: View {
                     .entrance(step: 0, isVisible: isVisible)
 
                 VStack(spacing: 8) {
-                    Text(String(localized: "Welcome to Bardo"))
+                    Text(String(localized: "Welcome to Parlans"))
                         .font(.largeTitle.weight(.bold))
                         .multilineTextAlignment(.center)
 
@@ -125,7 +125,7 @@ private struct WelcomePage: View {
                     WelcomeFeatureRow(
                         systemImage: "person.2.wave.2",
                         title: String(localized: "Who said what"),
-                        detail: String(localized: "Bardo tells each voice in the conversation apart.")
+                        detail: String(localized: "Parlans tells each voice in the conversation apart.")
                     )
                     .entrance(step: 3, isVisible: isVisible)
 
@@ -176,7 +176,7 @@ private struct TranscriptionChoicePage: View {
                 Image(systemName: "captions.bubble")
                     .font(.system(size: 52, weight: .regular))
                     .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(BardoColor.accent)
                     .accessibilityHidden(true)
 
                 VStack(spacing: 8) {
@@ -243,7 +243,7 @@ private struct EngineCard: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(BardoColor.accent) : AnyShapeStyle(.tertiary))
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -267,11 +267,11 @@ private struct EngineCard: View {
             .padding(14)
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isSelected ? AnyShapeStyle(Color.accentColor.opacity(0.12)) : AnyShapeStyle(.quaternary.opacity(0.5)))
+                    .fill(isSelected ? AnyShapeStyle(BardoColor.brand.opacity(0.18)) : AnyShapeStyle(.quaternary.opacity(0.5)))
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 1.5)
+                    .strokeBorder(isSelected ? BardoColor.accent : .clear, lineWidth: 1.5)
             }
             .contentShape(.rect(cornerRadius: 16))
         }
@@ -308,7 +308,7 @@ private struct WelcomeFeatureRow: View {
             Image(systemName: systemImage)
                 .font(.system(size: 28, weight: .regular))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(BardoColor.accent)
                 .frame(width: 44, height: 30)
                 .accessibilityHidden(true)
 

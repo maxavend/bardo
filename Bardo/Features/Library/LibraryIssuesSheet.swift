@@ -19,7 +19,7 @@ struct LibraryIssuesSheet: View {
                     .font(.title2.weight(.semibold))
                 // Once everything is resolved the explanation no longer applies.
                 if !model.issues.isEmpty {
-                    Text("Bardo encontró en tu biblioteca archivos que no puede mostrar como conversaciones. No afectan a tus conversaciones; puedes revisarlos en Finder o moverlos a la Papelera de macOS, de donde se pueden recuperar.")
+                    Text("Parlans encontró en tu biblioteca archivos que no puede mostrar como conversaciones. No afectan a tus conversaciones; puedes revisarlos en Finder o moverlos a la Papelera de macOS, de donde se pueden recuperar.")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -53,12 +53,16 @@ struct LibraryIssuesSheet: View {
                     Button("Mover todo a la Papelera…", role: .destructive) {
                         isTrashAllConfirmationPresented = true
                     }
+                    .bardoSecondaryAction()
                 }
                 Spacer()
                 Button("Listo") { dismiss() }
+                    .bardoPrimaryAction()
                     .keyboardShortcut(.defaultAction)
             }
-            .padding(20)
+            .controlSize(.large)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 18)
         }
         .frame(width: 580)
         .confirmationDialog(
@@ -149,23 +153,23 @@ enum LibraryIssueCopy {
     static func explanation(for kind: RecordingStoreIssue.Kind) -> String {
         switch kind {
         case .missingManifest:
-            "No describe ninguna conversación; suele ser un resto de una versión anterior de Bardo o de una conversación eliminada."
+            "No describe ninguna conversación; suele ser un resto de una versión anterior de Parlans o de una conversación eliminada."
         case .corruptManifest:
-            "Bardo no puede leer su información. Si contiene audio que te interesa, revísalo en Finder antes de moverlo."
+            "Parlans no puede leer su información. Si contiene audio que te interesa, revísalo en Finder antes de moverlo."
         case .unsupportedSchemaVersion:
-            "Se creó con una versión más reciente de Bardo. Actualiza Bardo para abrirla; se conserva tal cual."
+            "Se creó con una versión más reciente de Parlans. Actualiza Parlans para abrirla; se conserva tal cual."
         case .identityMismatch:
-            "Su información no coincide con su carpeta, así que Bardo no la muestra para no confundirla con otra."
+            "Su información no coincide con su carpeta, así que Parlans no la muestra para no confundirla con otra."
         case .temporaryArtifact, .temporaryAudioArtifact:
             "Quedó de una operación interrumpida. Moverlo a la Papelera no afecta a la conversación."
         case .missingAudioFile:
             "La conversación sigue en tu biblioteca, pero su archivo de audio no está en su carpeta."
         case .missingDerivedAudioFile:
-            "Bardo conserva las pistas originales; solo falta la mezcla que usa para reproducir."
+            "Parlans conserva las pistas originales; solo falta la mezcla que usa para reproducir."
         case .unexpectedEntry:
-            "Algo que no es una conversación está dentro de la biblioteca de Bardo."
+            "Algo que no es una conversación está dentro de la biblioteca de Parlans."
         case .unreadableEntry:
-            "macOS no permitió a Bardo leerlo, así que se dejó sin tocar."
+            "macOS no permitió a Parlans leerlo, así que se dejó sin tocar."
         }
     }
 

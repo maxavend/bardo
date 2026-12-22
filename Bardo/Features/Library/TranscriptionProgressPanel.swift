@@ -40,11 +40,11 @@ struct TranscriptionProgressPanel: View {
         VStack(spacing: 20) {
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(BardoColor.brand.opacity(0.18))
                     .frame(width: 76, height: 76)
                 Image(systemName: "waveform")
                     .font(.system(size: 30, weight: .medium))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(BardoColor.accent)
                     .symbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating, isActive: !reduceMotion)
             }
             .accessibilityHidden(true)
@@ -76,7 +76,7 @@ struct TranscriptionProgressPanel: View {
     private func compact(_ state: State) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "waveform")
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(BardoColor.accent)
                 .symbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating, isActive: !reduceMotion)
                 .accessibilityHidden(true)
 
@@ -228,16 +228,16 @@ enum TranscriptionProgressCopy {
         switch context.stage {
         case .preparingModel:
             context.fraction != nil
-                ? "Bardo descarga el modelo de voz una sola vez; después transcribe sin conexión."
-                : "Bardo comprueba que el modelo de voz esté listo en este Mac."
+                ? "Parlans descarga el modelo de voz una sola vez; después transcribe sin conexión."
+                : "Parlans comprueba que el modelo de voz esté listo en este Mac."
         case .loadingModel:
             // Core ML compiles the model for this Mac the first time, which takes
             // minutes; say so before anyone wonders whether Bardo is stuck.
             context.stageElapsed < 12
-                ? "Bardo está cargando el modelo de voz en este Mac."
-                : "La primera vez después de instalar o actualizar Bardo o macOS, el Mac optimiza el modelo de voz. Las siguientes transcripciones empiezan casi de inmediato."
+                ? "Parlans está cargando el modelo de voz en este Mac."
+                : "La primera vez después de instalar o actualizar Parlans o macOS, el Mac optimiza el modelo de voz. Las siguientes transcripciones empiezan casi de inmediato."
         case .transcribing:
-            "El texto aparecerá aquí a medida que Bardo lo reconozca."
+            "El texto aparecerá aquí a medida que Parlans lo reconozca."
         case .saving:
             "Casi listo: la transcripción se está guardando en tu biblioteca."
         }
@@ -247,7 +247,7 @@ enum TranscriptionProgressCopy {
     static func note(for context: Context) -> String {
         switch context.stage {
         case .transcribing:
-            "El texto aparece abajo a medida que Bardo lo reconoce."
+            "El texto aparece abajo a medida que Parlans lo reconoce."
         case .saving:
             "Casi listo."
         case .preparingModel, .loadingModel:

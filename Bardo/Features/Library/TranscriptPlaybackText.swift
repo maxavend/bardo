@@ -38,7 +38,9 @@ enum TranscriptPlaybackText {
                     if canSeek { link(piece, range: range, to: word.startTime) }
                     if let position {
                         if position >= word.startTime, position <= word.endTime {
-                            piece.addAttribute(.foregroundColor, value: NSColor.controlAccentColor, range: range)
+                            // Marked like a highlighter: yellow alone is unreadable on white.
+                            piece.addAttribute(.backgroundColor, value: NSColor(BardoColor.brand), range: range)
+                            piece.addAttribute(.foregroundColor, value: NSColor(BardoColor.onBrand), range: range)
                         } else if position < word.startTime {
                             piece.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: range)
                         }

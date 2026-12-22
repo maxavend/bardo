@@ -175,7 +175,7 @@ actor SystemAudioCaptureStagingStore {
                 kind: .temporaryAudioArtifact,
                 recordingID: id,
                 entryName: contents.displayName,
-                message: "Bardo preserved an incomplete system-audio capture for recovery."
+                message: "Parlans preserved an incomplete system-audio capture for recovery."
             )
         }
     }

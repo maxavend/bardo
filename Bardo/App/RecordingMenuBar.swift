@@ -116,7 +116,7 @@ struct RecordingMenuBarMenu: View {
         if let state = model.state {
             Text(state.status)
 
-            Button("Mostrar Bardo") {
+            Button("Mostrar Parlans") {
                 openWindow(id: BardoApp.mainWindowID)
                 NSApp.activate()
                 NotificationCenter.default.post(name: BardoCommandNotification.showRecording, object: nil)

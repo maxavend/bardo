@@ -87,7 +87,7 @@ struct SettingsView: View {
         .alert(item: $pendingReset) { request in
             Alert(
                 title: Text("¿Eliminar este recurso local?"),
-                message: Text("Bardo puede volver a descargarlo cuando lo necesites."),
+                message: Text("Parlans puede volver a descargarlo cuando lo necesites."),
                 primaryButton: .destructive(Text(request.reinstall ? "Eliminar y descargar de nuevo" : "Eliminar")) {
                     if request.reinstall {
                         model.resetAndInstall(request.model)
@@ -104,7 +104,7 @@ struct SettingsView: View {
                 moveLibraryContentsToTrash()
             }
         } message: {
-            Text("Se moverán a la Papelera de macOS todas las grabaciones y transcripciones guardadas por Bardo. Podrás recuperarlas desde Finder mientras no vacíes la Papelera.")
+            Text("Se moverán a la Papelera de macOS todas las grabaciones y transcripciones guardadas por Parlans. Podrás recuperarlas desde Finder mientras no vacíes la Papelera.")
         }
         #if DEBUG
         .onDesignReviewCommand { step in
@@ -123,12 +123,13 @@ struct SettingsView: View {
     private var generalTab: some View {
         Form {
             Section {
-                Picker("Apariencia", selection: $appearanceRaw) {
-                    ForEach(BardoAppearancePreference.allCases) { preference in
-                        Text(preference.title).tag(preference.rawValue)
+                SegmentedRow("Apariencia") {
+                    Picker("Apariencia", selection: $appearanceRaw) {
+                        ForEach(BardoAppearancePreference.allCases) { preference in
+                            Text(preference.title).tag(preference.rawValue)
+                        }
                     }
                 }
-                .pickerStyle(.segmented)
             } footer: {
                 Text("«Sistema» sigue el aspecto claro u oscuro que elegiste en Ajustes del Sistema.")
                     .font(.caption)
@@ -293,7 +294,7 @@ struct SettingsView: View {
 
             Section("Idioma") {
                 LabeledContent("Idioma de la conversación", value: "Detectar automáticamente")
-                Text("Bardo reconoce el idioma a partir del audio y mantiene la transcripción en ese idioma.")
+                Text("Parlans reconoce el idioma a partir del audio y mantiene la transcripción en ese idioma.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -308,8 +309,8 @@ struct SettingsView: View {
                 Text("Reuniones en este Mac")
             } footer: {
                 Text(trackModeRaw == TranscriptionTrackMode.mix.rawValue
-                    ? "Bardo transcribe la conversación como una sola pista. Las voces que se superponen pueden mezclarse."
-                    : "Tu micrófono y el audio del Mac se transcriben por separado: las voces no se pisan y lo que dices tú queda con tu nombre. Si la llamada sonó por los parlantes, Bardo descarta el eco que captó el micrófono.")
+                    ? "Parlans transcribe la conversación como una sola pista. Las voces que se superponen pueden mezclarse."
+                    : "Tu micrófono y el audio del Mac se transcriben por separado: las voces no se pisan y lo que dices tú queda con tu nombre. Si la llamada sonó por los parlantes, Parlans descarta el eco que captó el micrófono.")
             }
 
         }
@@ -349,7 +350,7 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Datos de Bardo") {
+            Section("Datos de Parlans") {
                 LabeledContent {
                     Button("Mover a la Papelera…", role: .destructive) {
                         isLibraryRemovalPresented = true
@@ -372,7 +373,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Tus conversaciones se quedan en este Mac")
                             .font(.headline)
-                        Text("Bardo procesa el audio, la transcripción y la identificación de hablantes de forma local. El contenido de tus conversaciones no necesita enviarse a un servicio externo.")
+                        Text("Parlans procesa el audio, la transcripción y la identificación de hablantes de forma local. El contenido de tus conversaciones no necesita enviarse a un servicio externo.")
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -399,7 +400,7 @@ struct SettingsView: View {
             }
 
             Section("Almacenamiento") {
-                Text("Las grabaciones y transcripciones se guardan dentro de la biblioteca privada de Bardo en tu carpeta de usuario.")
+                Text("Las grabaciones y transcripciones se guardan dentro de la biblioteca privada de Parlans en tu carpeta de usuario.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -555,19 +556,19 @@ private struct ModelSettingsRow: View {
             Button(String(localized: "Install")) {
                 action(.install)
             }
-            .controlSize(.small)
+            .bardoSecondaryAction()
 
         case .cancel:
             Button(String(localized: "Cancel"), role: .cancel) {
                 action(.cancel)
             }
-            .controlSize(.small)
+            .bardoSecondaryAction()
 
         case .retry:
             Button(String(localized: "Retry")) {
                 action(.retry)
             }
-            .controlSize(.small)
+            .bardoSecondaryAction()
 
         case .reset, .resetAndInstall:
             Menu {

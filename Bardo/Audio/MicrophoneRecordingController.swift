@@ -230,7 +230,7 @@ final class MicrophoneRecordingController: ObservableObject {
             return
         }
         guard acquireGlobalCaptureLease() else {
-            errorMessage = String(localized: "Another Bardo recording is already active.")
+            errorMessage = String(localized: "Another Parlans recording is already active.")
             return
         }
 
@@ -319,7 +319,7 @@ final class MicrophoneRecordingController: ObservableObject {
             try await resolveStagingStore().discardCapture(recordingID: recordingID)
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not discard \(issue.entryName): \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not discard \(issue.entryName): \(error.localizedDescription)")
         }
     }
 
@@ -329,7 +329,7 @@ final class MicrophoneRecordingController: ObservableObject {
             try await resolveStagingStore().moveToTrash(recordingID: recordingID)
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not move \(issue.entryName) to the Trash: \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not move \(issue.entryName) to the Trash: \(error.localizedDescription)")
         }
     }
 
@@ -346,7 +346,7 @@ final class MicrophoneRecordingController: ObservableObject {
             }
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not move the recovery captures to the Trash: \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not move the recovery captures to the Trash: \(error.localizedDescription)")
         }
     }
 
@@ -407,7 +407,7 @@ final class MicrophoneRecordingController: ObservableObject {
             onRecordingPublished?(recording)
             return recording
         } catch {
-            errorMessage = String(localized: "Bardo could not recover \(issue.entryName): \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not recover \(issue.entryName): \(error.localizedDescription)")
             await refreshRecoveryIssues()
             return nil
         }
@@ -511,7 +511,7 @@ final class MicrophoneRecordingController: ObservableObject {
             inputDisplayName = nil
             inputLevel = 0
             errorMessage = interruptionMessage.map {
-                String(localized: "Microphone recording was interrupted: \($0) Bardo saved the audio captured until then.")
+                String(localized: "Microphone recording was interrupted: \($0) Parlans saved the audio captured until then.")
             }
             releaseGlobalCaptureLease()
             await refreshRecoveryIssues()
@@ -533,7 +533,7 @@ final class MicrophoneRecordingController: ObservableObject {
             let detail = interruptionMessage.map { String(localized: "Microphone recording was interrupted: \($0) ") } ?? ""
             await failAfterCapture(
                 session: session,
-                message: String(localized: "\(detail)The recording stopped, but Bardo could not safely publish it: \(error.localizedDescription) It was kept for recovery.")
+                message: String(localized: "\(detail)The recording stopped, but Parlans could not safely publish it: \(error.localizedDescription) It was kept for recovery.")
             )
             elapsedTime = capturedElapsed
             return nil
@@ -705,9 +705,9 @@ final class MicrophoneRecordingController: ObservableObject {
         case .authorized:
             errorMessage = nil
         case .denied:
-            errorMessage = String(localized: "Microphone access is denied. You can enable Bardo in System Settings → Privacy & Security → Microphone.")
+            errorMessage = String(localized: "Microphone access is denied. You can enable Parlans in System Settings → Privacy & Security → Microphone.")
         case .restricted:
-            errorMessage = String(localized: "Microphone access is restricted by macOS and cannot be requested by Bardo.")
+            errorMessage = String(localized: "Microphone access is restricted by macOS and cannot be requested by Parlans.")
         case .error(let message):
             errorMessage = message
         }

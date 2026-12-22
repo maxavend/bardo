@@ -12,7 +12,7 @@ enum TranscriptionModelError: Error, LocalizedError, Equatable, Sendable {
             formatter.countStyle = .file
             return String(localized: "Whisper model setup needs about \(formatter.string(fromByteCount: required)) free, but only \(formatter.string(fromByteCount: available)) is available.")
         case .downloadedModelInvalid(let modelID):
-            return String(localized: "WhisperKit downloaded \(modelID), but Bardo could not verify the required Core ML model files.")
+            return String(localized: "WhisperKit downloaded \(modelID), but Parlans could not verify the required Core ML model files.")
         }
     }
 }

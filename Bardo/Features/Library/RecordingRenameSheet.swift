@@ -23,7 +23,7 @@ struct RecordingRenameSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(String(localized: "Rename Recording"))
-                    .font(.title3.weight(.semibold))
+                    .font(.title2.weight(.semibold))
 
                 Text(String(localized: "Choose a name that will be used throughout your Library."))
                     .font(.callout)
@@ -31,6 +31,7 @@ struct RecordingRenameSheet: View {
             }
 
             TextField(String(localized: "Recording title"), text: $title)
+                .bardoField()
                 .focused($isTitleFocused)
                 .onSubmit(save)
 
@@ -40,13 +41,15 @@ struct RecordingRenameSheet: View {
                 Spacer()
 
                 Button(String(localized: "Cancel"), role: .cancel, action: onCancel)
+                    .bardoSecondaryAction()
                     .keyboardShortcut(.cancelAction)
 
                 Button(String(localized: "Save"), action: save)
-                    .buttonStyle(.borderedProminent)
+                    .bardoPrimaryAction()
                     .keyboardShortcut(.defaultAction)
                     .disabled(trimmedTitle.isEmpty)
             }
+            .controlSize(.large)
         }
         .padding(24)
         .frame(width: 420)

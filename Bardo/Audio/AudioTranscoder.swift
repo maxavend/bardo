@@ -14,9 +14,9 @@ enum AudioTranscodingError: Error, LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .couldNotAllocateBuffer:
-            return String(localized: "Bardo could not allocate an audio conversion buffer.")
+            return String(localized: "Parlans could not allocate an audio conversion buffer.")
         case .couldNotConvert:
-            return "Bardo no pudo convertir el audio."
+            return "Parlans no pudo convertir el audio."
         case .incompleteOutput(let expected, let actual):
             return String(format: "The compressed audio is shorter than the original (%.1f s of %.1f s).", actual, expected)
         }

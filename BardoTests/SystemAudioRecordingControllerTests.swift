@@ -304,7 +304,7 @@ final class SystemAudioRecordingControllerTests: XCTestCase {
 
         XCTAssertFalse(mic.isRecording)
         XCTAssertEqual(micBackend.startCount, 0)
-        XCTAssertEqual(mic.errorMessage, "Another Bardo recording is already active.")
+        XCTAssertEqual(mic.errorMessage, "Another Parlans recording is already active.")
 
         picker.cancelInitial()
         await waitUntil { system.phase == .idle }

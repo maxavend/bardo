@@ -136,7 +136,7 @@ struct FloatingPlaybackBar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(playback.focus == .everyone ? Color.primary : Color.accentColor)
+        .foregroundStyle(playback.focus == .everyone ? Color.primary : BardoColor.accent)
         .help("Pistas: escucha a todos, solo a ti o solo a los demás")
         .popover(isPresented: $isTracksPresented, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 12) {
@@ -151,7 +151,7 @@ struct FloatingPlaybackBar: View {
                     Text("Solo yo").tag(PlaybackFocus.microphone)
                     Text("Solo los demás").tag(PlaybackFocus.system)
                 }
-                .pickerStyle(.segmented)
+                .bardoSegmented()
                 .labelsHidden()
 
                 trackGainSlider("Tu micrófono", systemImage: "mic", source: .microphone)

@@ -401,9 +401,9 @@ enum AudioPlaybackError: Error, LocalizedError, Equatable, Sendable {
         case .noAudioLoaded:
             return String(localized: "This recording has no playable managed audio.")
         case .couldNotPrepare:
-            return String(localized: "Bardo could not prepare this audio for playback.")
+            return String(localized: "Parlans could not prepare this audio for playback.")
         case .couldNotStart:
-            return String(localized: "Bardo could not start audio playback.")
+            return String(localized: "Parlans could not start audio playback.")
         case .unreadableAudio(let description):
             return String(localized: "The managed audio cannot be played: \(description)")
         }

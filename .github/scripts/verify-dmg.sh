@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 cd "$REPO_ROOT"
 
 readonly DERIVED_DATA_PATH="${DERIVED_DATA_PATH:-.derived-data}"
-readonly APP_PATH="${APP_PATH:-$DERIVED_DATA_PATH/Build/Products/Release/Bardo.app}"
+readonly APP_PATH="${APP_PATH:-$DERIVED_DATA_PATH/Build/Products/Release/Parlans.app}"
 readonly DMG_PATH="${DMG_PATH:-Bardo-Test.dmg}"
 readonly DMG_ROOT="${DMG_ROOT:-.dmg-root}"
 readonly DMG_VOLUME_NAME="${DMG_VOLUME_NAME:-Bardo}"
@@ -73,16 +73,16 @@ assert_path() {
 
 validate_app() {
     local app_path="$1"
-    assert_path "$app_path" "Bardo.app"
-    assert_path "$app_path/Contents/Info.plist" "Bardo.app Info.plist"
-    assert_path "$app_path/Contents/MacOS/Bardo" "Bardo executable"
-    test -x "$app_path/Contents/MacOS/Bardo" || {
-        echo "DMG validation failed: Bardo executable is not executable" >&2
+    assert_path "$app_path" "Parlans.app"
+    assert_path "$app_path/Contents/Info.plist" "Parlans.app Info.plist"
+    assert_path "$app_path/Contents/MacOS/Parlans" "Parlans executable"
+    test -x "$app_path/Contents/MacOS/Parlans" || {
+        echo "DMG validation failed: Parlans executable is not executable" >&2
         return 1
     }
-    test "$(lipo -archs "$app_path/Contents/MacOS/Bardo")" = "arm64"
-    test "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app_path/Contents/Info.plist")" = "Bardo records microphone audio only when you choose to start a local recording."
-    test "$(/usr/libexec/PlistBuddy -c 'Print :NSScreenCaptureUsageDescription' "$app_path/Contents/Info.plist")" = "Bardo captures audio from content you explicitly choose using the macOS system sharing picker."
+    test "$(lipo -archs "$app_path/Contents/MacOS/Parlans")" = "arm64"
+    test "$(/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$app_path/Contents/Info.plist")" = "Parlans records microphone audio only when you choose to start a local recording."
+    test "$(/usr/libexec/PlistBuddy -c 'Print :NSScreenCaptureUsageDescription' "$app_path/Contents/Info.plist")" = "Parlans captures audio from content you explicitly choose using the macOS system sharing picker."
 }
 
 validate_signed_app() {
@@ -139,7 +139,7 @@ if [ "$VERIFY_DMG_ONLY" != "1" ]; then
 
     rm -rf "$DMG_ROOT" "$DMG_PATH" "$DMG_PATH.sha256"
     mkdir -p "$DMG_ROOT"
-    ditto "$APP_PATH" "$DMG_ROOT/Bardo.app"
+    ditto "$APP_PATH" "$DMG_ROOT/Parlans.app"
     ln -s /Applications "$DMG_ROOT/Applications"
     run_hdiutil create \
         -volname "$DMG_VOLUME_NAME" \
@@ -164,8 +164,8 @@ run_hdiutil attach \
     "$DMG_PATH"
 ATTACHED=1
 
-MOUNTED_APP="$MOUNT_POINT/Bardo.app"
-assert_path "$MOUNTED_APP" "Bardo.app in mounted volume"
+MOUNTED_APP="$MOUNT_POINT/Parlans.app"
+assert_path "$MOUNTED_APP" "Parlans.app in mounted volume"
 assert_path "$MOUNT_POINT/Applications" "/Applications alias in mounted volume"
 test -L "$MOUNT_POINT/Applications" || {
     echo "DMG validation failed: Applications entry is not a symbolic link" >&2
@@ -173,7 +173,7 @@ test -L "$MOUNT_POINT/Applications" || {
 }
 test "$(readlink "$MOUNT_POINT/Applications")" = "/Applications"
 validate_signed_app "$MOUNTED_APP"
-echo "Mounted validation passed: Bardo.app and /Applications alias are present."
+echo "Mounted validation passed: Parlans.app and /Applications alias are present."
 
 run_hdiutil detach "$MOUNT_POINT"
 ATTACHED=0

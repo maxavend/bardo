@@ -744,7 +744,7 @@ struct RootView: View {
     private var microphoneAlertTitle: String {
         switch microphone.permissionState {
         case .denied:
-            return "Bardo no tiene acceso al micrófono"
+            return "Parlans no tiene acceso al micrófono"
         case .restricted:
             return "El micrófono no está disponible"
         default:
@@ -756,7 +756,7 @@ struct RootView: View {
 private enum RecoveryCopy {
     static let title = String(localized: "Interrupted recordings")
     static let close = String(localized: "Close")
-    static let reviewDescription = String(localized: "Bardo found recordings that were interrupted before they could be saved. Recover them to add the audio captured until the interruption to your library, or move the ones you do not need to the Trash.")
+    static let reviewDescription = String(localized: "Parlans found recordings that were interrupted before they could be saved. Recover them to add the audio captured until the interruption to your library, or move the ones you do not need to the Trash.")
     static let openInFinder = String(localized: "Open in Finder")
     static let moveToTrash = String(localized: "Move to Trash…")
     static let moveToTrashTitle = String(localized: "Move capture to the Trash?")
@@ -783,8 +783,8 @@ private enum RecoveryCopy {
 
     static func reviewDetail(_ count: Int) -> String {
         String(localized: count == 1
-            ? "Bardo recovered it and it’s safe."
-            : "Bardo recovered them and they’re safe.")
+            ? "Parlans recovered it and it’s safe."
+            : "Parlans recovered them and they’re safe.")
     }
 
     static func moveAllToTrashTitle(_ count: Int) -> String {
@@ -805,10 +805,10 @@ private enum RecoveryCopy {
 
     static func countDescription(_ count: Int) -> String {
         if count == 1 {
-            return String(localized: "1 interrupted capture is safe in Bardo")
+            return String(localized: "1 interrupted capture is safe in Parlans")
         }
         return String.localizedStringWithFormat(
-            String(localized: "%lld interrupted captures are safe in Bardo"),
+            String(localized: "%lld interrupted captures are safe in Parlans"),
             count
         )
     }
@@ -929,12 +929,15 @@ private struct RecoveryReviewView: View {
                 }
                 if actionableIssueCount > 0 {
                     Button(RecoveryCopy.recoverAll, action: recoverAllIssues)
+                        .bardoSecondaryAction()
                         .disabled(isRecovering || !canRecover)
                         .help(RecoveryCopy.recoverHelp)
                 }
                 Button(RecoveryCopy.close) { dismiss() }
+                    .bardoPrimaryAction()
                     .keyboardShortcut(.defaultAction)
             }
+            .controlSize(.large)
         }
         .padding(24)
         .frame(minWidth: 560, idealHeight: 360, maxHeight: 620)
@@ -986,6 +989,7 @@ private struct RecoveryReviewView: View {
                         .font(.headline)
                     Spacer()
                     Button(RecoveryCopy.openInFinder) { _ = openFolder() }
+                        .bardoSecondaryAction()
                 }
                 VStack(spacing: 0) {
                     ForEach(Array(issues.enumerated()), id: \.element.id) { index, issue in
@@ -1008,7 +1012,7 @@ private struct RecoveryReviewView: View {
                                     recoverSystemAudioIssue(issue)
                                 }
                             }
-                            .controlSize(.small)
+                            .bardoSecondaryAction()
                             .disabled(isRecovering || !canRecover)
                             .help(RecoveryCopy.recoverHelp)
 

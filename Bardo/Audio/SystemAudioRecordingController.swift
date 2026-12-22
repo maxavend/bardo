@@ -159,7 +159,7 @@ final class SystemAudioRecordingController: ObservableObject {
             return
         }
         guard RecordingCaptureLease.acquire(ownerID: captureLeaseID) else {
-            errorMessage = String(localized: "Another Bardo recording is already active.")
+            errorMessage = String(localized: "Another Parlans recording is already active.")
             return
         }
 
@@ -351,7 +351,7 @@ final class SystemAudioRecordingController: ObservableObject {
             try await resolveStagingStore().discardCapture(recordingID: recordingID)
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not discard \(issue.entryName): \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not discard \(issue.entryName): \(error.localizedDescription)")
         }
     }
 
@@ -361,7 +361,7 @@ final class SystemAudioRecordingController: ObservableObject {
             try await resolveStagingStore().moveToTrash(recordingID: recordingID)
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not move \(issue.entryName) to the Trash: \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not move \(issue.entryName) to the Trash: \(error.localizedDescription)")
         }
     }
 
@@ -378,7 +378,7 @@ final class SystemAudioRecordingController: ObservableObject {
             }
             await refreshRecoveryIssues()
         } catch {
-            errorMessage = String(localized: "Bardo could not move the recovery captures to the Trash: \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not move the recovery captures to the Trash: \(error.localizedDescription)")
         }
     }
 
@@ -461,7 +461,7 @@ final class SystemAudioRecordingController: ObservableObject {
             onRecordingPublished?(recording)
             return recording
         } catch {
-            errorMessage = String(localized: "Bardo could not recover \(issue.entryName): \(error.localizedDescription)")
+            errorMessage = String(localized: "Parlans could not recover \(issue.entryName): \(error.localizedDescription)")
             await refreshRecoveryIssues()
             return nil
         }
@@ -493,7 +493,7 @@ final class SystemAudioRecordingController: ObservableObject {
                     if phase == .changingSelection { phase = .recording }
                 } catch {
                     guard phase == .changingSelection else { return }
-                    captureWarning = String(localized: "Bardo kept the current capture because the new selection could not be applied: \(error.localizedDescription)")
+                    captureWarning = String(localized: "Parlans kept the current capture because the new selection could not be applied: \(error.localizedDescription)")
                     phase = .recording
                 }
                 return
@@ -684,7 +684,7 @@ final class SystemAudioRecordingController: ObservableObject {
             self.session = nil
             phase = .failed
             let context = warnings.isEmpty ? "" : "\n" + warnings.joined(separator: "\n")
-            errorMessage = String(localized: "The capture ended, but Bardo could not safely publish it: \(error.localizedDescription) It was kept for recovery.\(context)")
+            errorMessage = String(localized: "The capture ended, but Parlans could not safely publish it: \(error.localizedDescription) It was kept for recovery.\(context)")
             elapsedTime = max(elapsedTime, backend.currentTime)
             captureWarning = nil
             picker.deactivate()
@@ -714,7 +714,7 @@ final class SystemAudioRecordingController: ObservableObject {
                 validated.append((track, try metadataReader.read(from: track.url)))
             } catch {
                 let source = track.role == .systemOriginal ? String(localized: "the system audio") : String(localized: "the microphone audio")
-                warnings.append(String(localized: "Bardo could not validate \(source): \(error.localizedDescription)"))
+                warnings.append(String(localized: "Parlans could not validate \(source): \(error.localizedDescription)"))
             }
         }
         guard !validated.isEmpty else {
@@ -870,7 +870,7 @@ final class SystemAudioRecordingController: ObservableObject {
         case .authorized:
             return ""
         case .denied:
-            return String(localized: "Microphone access is denied. Enable Bardo in System Settings → Privacy & Security → Microphone before recording both sources.")
+            return String(localized: "Microphone access is denied. Enable Parlans in System Settings → Privacy & Security → Microphone before recording both sources.")
         case .restricted:
             return String(localized: "Microphone access is restricted by macOS, so dual-source recording cannot start.")
         case .error(let message):

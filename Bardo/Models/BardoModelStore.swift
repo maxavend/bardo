@@ -8,9 +8,9 @@ enum BardoModelStoreError: Error, Equatable, LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .invalidPrivateRoot:
-            return "Bardo's private model root must not resolve through a symbolic link."
+            return "Parlans's private model root must not resolve through a symbolic link."
         case .invalidModelRoot(let model):
-            return "The managed root for \(model.rawValue) is outside Bardo's model root."
+            return "The managed root for \(model.rawValue) is outside Parlans's model root."
         case .modelRootIsNotDirectory(let model):
             return "The managed root for \(model.rawValue) is not a directory."
         }

@@ -712,7 +712,7 @@ final class LibraryViewModel: ObservableObject {
             let location = try await managedLocation(for: recordingID)
             NSPasteboard.general.clearContents()
             guard NSPasteboard.general.setString(location.path, forType: .string) else {
-                recordingActionErrorMessage = String(localized: "Bardo could not copy the managed location to the clipboard.")
+                recordingActionErrorMessage = String(localized: "Parlans could not copy the managed location to the clipboard.")
                 recordingActionFeedback = nil
                 return
             }
@@ -912,7 +912,7 @@ final class LibraryViewModel: ObservableObject {
     /// Why transcription cannot start for this recording right now, if anything.
     func transcriptionBlocker(for recordingID: Recording.ID) -> String? {
         if isTranscribing, transcriptionRecordingID != recordingID {
-            return String(localized: "Bardo is transcribing another conversation. You can transcribe this one when it finishes.")
+            return String(localized: "Parlans is transcribing another conversation. You can transcribe this one when it finishes.")
         }
         if isDiarizing {
             return String(localized: "Wait for speaker identification to finish.")
@@ -1283,7 +1283,7 @@ final class LibraryViewModel: ObservableObject {
             return false
         }
         if isSavingTranscriptEdit {
-            transcriptEditErrorMessage = String(localized: "Bardo is still saving your previous change.")
+            transcriptEditErrorMessage = String(localized: "Parlans is still saving your previous change.")
             return false
         }
         return true

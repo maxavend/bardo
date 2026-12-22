@@ -191,7 +191,7 @@ enum MicrophoneCaptureStagingError: Error, LocalizedError, Equatable, Sendable {
         case .captureNotActive:
             return String(localized: "The microphone capture is no longer active.")
         case .captureResidueExists:
-            return String(localized: "Bardo found existing temporary data for this capture and left it untouched.")
+            return String(localized: "Parlans found existing temporary data for this capture and left it untouched.")
         case .fileSystem(let description):
             return String(localized: "Microphone capture storage failed: \(description)")
         }
