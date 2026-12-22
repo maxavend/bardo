@@ -43,4 +43,7 @@
   <data name="TranscriptionFailed" xml:space="preserve"><value>Couldn’t transcribe: {0}</value></data>
   <data name="SpeakerIdentificationFailed" xml:space="preserve"><value>Couldn’t identify speakers: {0}</value></data>
   <data name="EmptySpeakerName" xml:space="preserve"><value>A name can’t be empty.</value></data>
+  <data name="DetectingTranscriptionLanguage" xml:space="preserve"><value>Detecting the language…</value></data>
+  <data name="DetectedTranscriptionLanguage" xml:space="preserve"><value>Detected language: {0}</value></data>
+  <data name="TranscribingInLanguage" xml:space="preserve"><value>Transcribing in {0}</value></data>
 </root>

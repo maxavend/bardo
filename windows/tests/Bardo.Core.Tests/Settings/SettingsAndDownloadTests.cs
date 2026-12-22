@@ -73,6 +73,8 @@ public sealed class SettingsAndDownloadTests
         using var http = new HttpClient();
         using var settings = new SettingsViewModel(preferences, new ModelSetup(new ModelDownloader(Path.Combine(_root.Path, "Models"), http)));
 
+        Assert.IsNull(settings.TranscriptionLanguageCode);
+        settings.TranscriptionLanguageCode = "es";
         settings.LocalName = "  Maxi ";
         settings.AudioQualityIndex = (int)AudioQualityPreset.Compact;
         settings.KeepsLossless = true;
@@ -81,11 +83,15 @@ public sealed class SettingsAndDownloadTests
 
         var saved = new PreferencesStore(_root.Path).Current;
         Assert.AreEqual("Maxi", saved.LocalName);
+        Assert.AreEqual("es", saved.TranscriptionLanguageCode);
         Assert.AreEqual(new AudioEncoding(AudioQualityPreset.Compact, AudioStorageFormat.Wav), saved.Encoding);
         Assert.AreEqual(TranscriptionTrackMode.Mix, saved.TrackMode);
         Assert.AreEqual(TranscriptionQuality.Precise, saved.TranscriptionQuality);
         Assert.IsTrue(settings.IsTranscriptionMissing);
         StringAssert.EndsWith(settings.TranscriptionModelSize, "GB", "Large is over a gigabyte");
+
+        settings.TranscriptionLanguageCode = null;
+        Assert.IsNull(new PreferencesStore(_root.Path).Current.TranscriptionLanguageCode);
 
         settings.LocalName = "   ";
         Assert.IsNull(new PreferencesStore(_root.Path).Current.LocalName, "A blank name goes back to “You”");
