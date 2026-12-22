@@ -188,8 +188,8 @@ Pills for every control. App captures use `rounded-capture` (12px, 4px on phones
 
 ### Brand
 Files come from the brand kit, unchanged, in `public/assets/marca`. Never rebuild the logo, retype the name beside the symbol, or use the P as the initial of the name.
-- `parlans-horizontal-oscuro.svg`: navigation (128px wide) and footer (179px).
-- `parlans-vertical-oscuro.svg`: the close of the home page.
+- `parlans-horizontal-oscuro.svg`: navigation (109px wide; the kit's minimum is 100px) and footer (141px).
+- `parlans-vertical-oscuro.svg`: the close of the home page (160px tall, 144px on phones).
 - `parlans-icono.svg`: Descargar and the closing panels, where the name is already read.
 
 ### Buttons
@@ -244,7 +244,7 @@ The hero waveform and conversation are the authored motion; both stop off screen
 ### Phone composition refinements
 Keep all app captures inside the shell padding and preserve their natural aspect ratio. At widths below 40rem, every app capture uses the same 4px radius so corners remain consistent without hiding toolbar controls. Use 24px vertical padding for regular sections (48px between adjacent content blocks), 24px between text and image, and 32px before feature lists. The yellow privacy chapter keeps 48px inner padding. Do not make every screenshot the same width: secondary sheets and search retain the smaller, centred proportions above.
 
-On phones, do not reserve classic scrollbar tracks: `scrollbar-width: none` and the WebKit scrollbar fallback let section backgrounds span the full viewport. Keep the internal 20px shell padding on both sides of text and captures. Vertical scrolling remains native. Phone navigation now uses the normal shell gutter, the horizontal logo at 40px and an icon-only native navigation disclosure; do not squeeze the desktop link row onto a phone. Use the Apple-style square-and-up-arrow share icon.
+On phones, do not reserve classic scrollbar tracks: `scrollbar-width: none` and the WebKit scrollbar fallback let section backgrounds span the full viewport. Keep the internal 20px shell padding on both sides of text and captures. Vertical scrolling remains native. Phone navigation now uses the normal shell gutter, the horizontal logo at 34px and an icon-only native navigation disclosure; do not squeeze the desktop link row onto a phone. Use the Apple-style square-and-up-arrow share icon.
 
 
 ### Mobile navigation and hero
