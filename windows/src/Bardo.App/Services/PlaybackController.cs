@@ -1,3 +1,4 @@
+using Bardo.Audio;
 using Bardo.Domain;
 using Bardo.Library;
 using Bardo.Persistence;
@@ -16,7 +17,10 @@ public sealed class PlaybackController : ObservableModel, IDisposable
     private readonly MediaPlayer _player = new() { AutoPlay = false };
     private readonly DispatcherQueue _dispatcher;
     private readonly RecordingStore _store;
-    private Guid? _recordingId;
+    private (Guid? RecordingId, AudioAsset? Asset) _selection;
+    private CancellationTokenSource? _loading;
+    private PortableAudioFile? _decodedAudio;
+    private MediaSource? _source;
     private double _position;
     private double _duration;
     private bool _isPlaying;
@@ -81,24 +85,50 @@ public sealed class PlaybackController : ObservableModel, IDisposable
 
     public async Task LoadAsync(Recording? recording)
     {
-        if (recording?.Id == _recordingId) return;
+        var asset = recording?.PlaybackAudioAssets.FirstOrDefault();
+        var selection = (recording?.Id, asset);
+        if (selection == _selection) return;
+        _loading?.Cancel();
+        _selection = selection;
         _player.Pause();
-        _recordingId = recording?.Id;
+        ClearSource();
         Position = 0;
         Duration = recording?.Duration ?? 0;
+        IsPlaying = false;
         IsAvailable = false;
-        _player.Source = null;
-        if (recording?.PlaybackAudioAssets.FirstOrDefault() is not { } asset) return;
+        if (recording is null || asset is null) return;
+
+        using var loading = new CancellationTokenSource();
+        _loading = loading;
+        PortableAudioFile? decoded = null;
         try
         {
             var path = await _store.ManagedAudioPathAsync(recording.Id, asset.Id);
-            if (_recordingId != recording.Id) return;
-            _player.Source = MediaSource.CreateFromUri(new Uri(path));
+            loading.Token.ThrowIfCancellationRequested();
+            if (PortableAudioFile.RequiresDecoding(path))
+            {
+                decoded = await PortableAudioFile.DecodeAsync(path, loading.Token);
+                path = decoded.Path;
+            }
+            loading.Token.ThrowIfCancellationRequested();
+            _source = MediaSource.CreateFromUri(new Uri(path));
+            _player.Source = _source;
+            _decodedAudio = decoded;
+            decoded = null;
             IsAvailable = true;
+        }
+        catch (OperationCanceledException) when (loading.IsCancellationRequested)
+        {
+            // A different selection took its place.
         }
         catch (RecordingStoreException)
         {
             // Missing audio is reported by the Library; there is nothing to play.
+        }
+        finally
+        {
+            if (_loading == loading) _loading = null;
+            decoded?.Dispose();
         }
     }
 
@@ -118,14 +148,29 @@ public sealed class PlaybackController : ObservableModel, IDisposable
     public void Seek(double seconds, bool play = false)
     {
         if (!IsAvailable) return;
-        _player.PlaybackSession.Position = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, Duration));
-        Position = seconds;
+        var position = Math.Clamp(seconds, 0, Duration);
+        _player.PlaybackSession.Position = TimeSpan.FromSeconds(position);
+        Position = position;
         if (play) _player.Play();
     }
 
     public void SkipBy(double seconds) => Seek(Position + seconds);
 
-    public void Dispose() => _player.Dispose();
+    public void Dispose()
+    {
+        _loading?.Cancel();
+        ClearSource();
+        _player.Dispose();
+    }
+
+    private void ClearSource()
+    {
+        _player.Source = null;
+        _source?.Dispose();
+        _source = null;
+        _decodedAudio?.Dispose();
+        _decodedAudio = null;
+    }
 
     private void SkipAhead()
     {

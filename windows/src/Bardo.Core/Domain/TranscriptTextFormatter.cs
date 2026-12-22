@@ -15,7 +15,10 @@ public sealed class TranscriptTextFormatter
     /// <summary>Without speakers to break it up, a block ends at the first segment past this length.</summary>
     public const double UnlabeledBlockLength = 120;
 
-    public sealed record Block(string? Speaker, double Start, double End, string Text);
+    public sealed record Block(string? Speaker, double Start, double End, string Text)
+    {
+        public IReadOnlyList<TranscriptSegment> Segments { get; init; } = [];
+    }
 
     public TranscriptTextFormatter(
         string title,
@@ -112,7 +115,7 @@ public sealed class TranscriptTextFormatter
             NameOf(group[0]),
             group[0].StartTime,
             group.Max(segment => segment.EndTime),
-            string.Join(' ', group.Select(segment => segment.DisplayText.Trim()))))];
+            string.Join(' ', group.Select(segment => segment.DisplayText.Trim()))) { Segments = group })];
     }
 
     /// <summary>In capitals, so a section reads apart from the speakers' headings.</summary>

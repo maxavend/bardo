@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using Bardo.App.Services;
 using Bardo.Audio;
 using Bardo.Capture;
@@ -55,6 +56,7 @@ public sealed partial class MainWindow : Window
         _engines = new EngineHost(ViewModel, models, _preferences);
 
         InitializeComponent();
+        InitializeStorage(environment.ModelsDirectory);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -142,7 +144,7 @@ public sealed partial class MainWindow : Window
         DispatcherQueue.TryEnqueue(() =>
         {
             // Bardo's own jobs reload when they finish; a copy settles before it is read.
-            if (ViewModel.IsWorking || Recorder.IsFinishing) return;
+            if (ViewModel.IsWorking || Recorder.IsFinishing || _compressionActive) return;
             _reloadTimer.Stop();
             _reloadTimer.Start();
         });
@@ -157,8 +159,19 @@ public sealed partial class MainWindow : Window
         else if (e.PropertyName == nameof(LibraryViewModel.Selected))
         {
             // The waveform is read while the player opens, so it is ready sooner.
+            var recording = ViewModel.Selected?.Recording;
             var overview = ShowOverviewAsync();
-            await Playback.LoadAsync(ViewModel.Selected?.Recording);
+            try
+            {
+                await Playback.LoadAsync(recording);
+            }
+            catch (Exception error) when (error is IOException or COMException or UnauthorizedAccessException)
+            {
+                if (ViewModel.Selected?.Recording == recording)
+                {
+                    ViewModel.ShowNotice(Localized.Get("PlaybackFailed"), isError: true);
+                }
+            }
             await overview;
         }
         else if (e.PropertyName == nameof(LibraryViewModel.SelectedTranscript))
@@ -177,7 +190,7 @@ public sealed partial class MainWindow : Window
             PlaybackWaveform.Clear();
             return;
         }
-        if (!_overviews.ContainsKey(recording.Id))
+        if (!_overviews.ContainsKey(asset.Id))
         {
             PlaybackWaveform.ShowLoading();
             using var cancellation = new CancellationTokenSource();
@@ -185,13 +198,15 @@ public sealed partial class MainWindow : Window
             try
             {
                 var path = await ViewModel.RecordingStore.ManagedAudioPathAsync(recording.Id, asset.Id);
-                _overviews[recording.Id] = await Waveform.OverviewAsync(
+                var levels = await Waveform.OverviewAsync(
                     new MediaFoundationDecoder(), path, recording.Duration ?? asset.Metadata.Duration, cancellation.Token);
+                cancellation.Token.ThrowIfCancellationRequested();
+                _overviews[asset.Id] = levels;
             }
-            catch (Exception error) when (error is OperationCanceledException or RecordingStoreException or IOException or System.Runtime.InteropServices.COMException)
+            catch (Exception error) when (error is OperationCanceledException or RecordingStoreException or IOException or COMException or UnauthorizedAccessException)
             {
                 // Another conversation's waveform may be loading in its place.
-                if (error is not OperationCanceledException) PlaybackWaveform.Clear();
+                if (!cancellation.IsCancellationRequested) PlaybackWaveform.Clear();
                 return;
             }
             finally
@@ -205,7 +220,9 @@ public sealed partial class MainWindow : Window
 
     private void ShowSpeakers()
     {
-        if (ViewModel.Selected?.Recording is not { } recording || !_overviews.TryGetValue(recording.Id, out var levels)) return;
+        if (ViewModel.Selected?.Recording is not { } recording
+            || recording.PlaybackAudioAssets.FirstOrDefault() is not { } asset
+            || !_overviews.TryGetValue(asset.Id, out var levels)) return;
         var duration = recording.Duration ?? Playback.Duration;
         PlaybackWaveform.ShowOverview(levels, Waveform.Speakers(ViewModel.SelectedTranscript, duration, levels.Length));
         PlaybackWaveform.Progress = Playback.Position / Math.Max(0.01, Playback.Duration);
@@ -361,7 +378,10 @@ public sealed partial class MainWindow : Window
     private async void OnImport(object sender, RoutedEventArgs e)
     {
         var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.MusicLibrary };
-        foreach (var extension in AudioImporter.SupportedFileExtensions) picker.FileTypeFilter.Add($".{extension}");
+        foreach (var extension in AudioImporter.SupportedFileExtensions.Order(StringComparer.Ordinal))
+        {
+            picker.FileTypeFilter.Add($".{extension}");
+        }
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
         var files = await picker.PickMultipleFilesAsync();
         if (files is null || files.Count == 0) return;

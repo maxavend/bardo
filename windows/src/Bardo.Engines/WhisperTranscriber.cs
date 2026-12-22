@@ -66,6 +66,7 @@ public sealed class WhisperTranscriber : ITranscriber, IDisposable
                 }
                 var heard = await loudness[segmentsPerPass.Count].ConfigureAwait(false);
                 segmentsPerPass.Add([.. TranscriptionAssembly.Segments(recognized, pass)
+                    .Select(TranscriptTextSanitizer.RemoveRecognitionLoop)
                     .Where(segment => heard is null || !TrackSilenceDetector.IsSilent(segment, heard))]);
                 doneBefore += pass.Duration;
                 // The microphone is heard in the language the call was in.
