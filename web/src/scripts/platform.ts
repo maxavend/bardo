@@ -20,7 +20,7 @@ interface DetectableNavigator {
 /**
  * The visitor's computer. Edge and Chrome say whether a Windows PC is ARM; other
  * browsers do not, and an x64 build is the safe answer there: Windows on ARM runs it too.
- * Phones and tablets are "other", since Bardo is not for them.
+ * Phones and tablets are "other", since the app is not for them.
  */
 export async function detectPlatform(nav: DetectableNavigator): Promise<Platform> {
   const data = nav.userAgentData

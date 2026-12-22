@@ -16,20 +16,19 @@ const items: { page: Page; label: string; href: string }[] = [
 ]
 ---
 
-<!-- A floating bar that stays while the page scrolls under it, like a macOS toolbar. -->
+<!-- A floating ink bar that stays while the page scrolls under it; opaque, so its text reads on yellow too. -->
 <header class="sticky top-0 z-40 px-(--gutter) pt-3">
   <nav
-    class="mx-auto flex h-14 max-w-[60rem] items-center justify-between gap-4 rounded-full border border-line/70 bg-ground-2/75 py-2 pr-2 pl-3 max-sm:py-1 max-sm:pr-1 max-sm:pl-1 shadow-[0_8px_24px_-12px_oklch(0%_0_0/0.6)] backdrop-blur-xl backdrop-saturate-150"
+    class="mx-auto flex h-14 max-w-[60rem] items-center justify-between gap-4 rounded-full border border-line bg-ground py-2 pr-2 pl-3 max-sm:py-1 max-sm:pr-1 max-sm:pl-1"
     aria-label="Principal"
   >
     <a
-      class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full pr-3.5 pl-2 max-sm:h-11 max-sm:gap-1.5 max-sm:pr-2 max-sm:pl-1 no-underline transition-colors duration-200 hover:bg-ground-3"
+      class="inline-flex h-10 shrink-0 items-center rounded-full pr-4 pl-2 max-sm:h-11 no-underline transition-colors duration-200 hover:bg-ground-3"
       href={url()}
-      aria-label="Bardo, inicio"
+      aria-label="Parlans, inicio"
       aria-current={current === "inicio" ? "page" : undefined}
     >
-      <img class="h-10 w-auto max-sm:h-9 drop-shadow-[0_2px_4px_oklch(0%_0_0/0.4)]" src={url("assets/marca/bardo-mascota-ai-v2-128.webp")} width="128" height="128" alt="" />
-      <span class="font-heading text-2xl font-semibold tracking-[-0.01em] text-foreground">Bardo</span>
+      <img class="h-10 w-auto" src={url("assets/marca/parlans-horizontal-oscuro.svg")} width="128" height="40" alt="" />
     </a>
     <div class="flex items-center gap-1 max-sm:hidden">
       <ul class="flex items-center gap-1">

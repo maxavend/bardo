@@ -1,3 +1,5 @@
+import { dmgName, installerNames, newestMac, newestWindows, type AppName, type GitHubRelease } from "./releases"
+
 /** Paths inside the site, so it works at the root or under a GitHub Pages base. */
 export function url(path = "") {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "")
@@ -6,19 +8,11 @@ export function url(path = "") {
 
 const repo = "https://github.com/maxavend/bardo"
 
-interface GitHubRelease {
-  tag_name: string
-  published_at: string | null
-  draft: boolean
-  prerelease: boolean
-  assets: { name: string }[]
-}
-
 /**
  * The release the site offers when GitHub cannot be reached while building, so a build
  * never fails or links to nothing. Bump it now and then; a normal build reads GitHub.
  */
-const fallback = { version: "1.2.0", publishedAt: "2026-10-29T18:03:00Z", windowsVersion: "1.2.0" as string | null }
+const fallback = { version: "1.3.0", app: "Bardo" as AppName, publishedAt: "2026-11-11T19:28:01Z", windowsVersion: "1.3.0" as string | null }
 
 /** Published releases, newest first, or null when GitHub does not answer. */
 async function readReleases(): Promise<GitHubRelease[] | null> {
@@ -37,24 +31,22 @@ async function readReleases(): Promise<GitHubRelease[] | null> {
   }
 }
 
-const versionOf = (entry: GitHubRelease) => entry.tag_name.replace(/^v/, "")
-const carries = (entry: GitHubRelease, ...names: string[]) => names.every(name => entry.assets.some(asset => asset.name === name))
-const installers = (version: string) => [`Bardo-${version}-Setup-x64.exe`, `Bardo-${version}-Setup-arm64.exe`]
-
 const releases = await readReleases()
 // The newest release with a DMG, and the newest with both Windows installers: a Mac-only
 // fix after a Windows release keeps offering that release's installers.
-const macEntry = releases?.find(entry => carries(entry, `Bardo-${versionOf(entry)}.dmg`))
-const windowsEntry = releases?.find(entry => carries(entry, ...installers(versionOf(entry))))
+const mac = releases ? newestMac(releases) : undefined
+const windows = releases ? newestWindows(releases) : undefined
 
-const macVersion = macEntry ? versionOf(macEntry) : fallback.version
-const publishedAt = new Date(macEntry?.published_at ?? fallback.publishedAt)
+const macVersion = mac?.version ?? fallback.version
+const publishedAt = new Date(mac?.entry.published_at ?? fallback.publishedAt)
 const inChile = (options: Intl.DateTimeFormatOptions, locale = "es") =>
   new Intl.DateTimeFormat(locale, { timeZone: "America/Santiago", ...options }).format(publishedAt)
 
 /** The newest Mac release, read from GitHub when the site builds. */
 export const release = {
   version: macVersion,
+  /** What this release is called once installed: "Bardo" until the first Parlans release. */
+  app: mac?.app ?? fallback.app,
   date: inChile({ year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA"),
   dateLabel: inChile({ day: "numeric", month: "long", year: "numeric" }),
 }
@@ -64,7 +56,10 @@ export const release = {
  * site offers Windows as coming soon. A preview build can set PUBLIC_WINDOWS_RELEASE.
  */
 export const windowsRelease: string | null =
-  import.meta.env.PUBLIC_WINDOWS_RELEASE || (windowsEntry ? versionOf(windowsEntry) : releases ? null : fallback.windowsVersion)
+  import.meta.env.PUBLIC_WINDOWS_RELEASE || (windows?.version ?? (releases ? null : fallback.windowsVersion))
+
+/** What the Windows release is called once installed. */
+export const windowsApp: AppName = windows?.app ?? fallback.app
 
 const download = (version: string, name: string) => `${repo}/releases/download/v${version}/${name}`
 
@@ -86,15 +81,15 @@ export const links = {
   repo,
   releases: `${repo}/releases`,
   /** The DMG the Release workflow attaches to the tag v<version>. */
-  dmg: download(release.version, `Bardo-${release.version}.dmg`),
+  dmg: download(release.version, dmgName(release.app, release.version)),
   /** The page of the release the DMG belongs to, with its .sha256. */
   macRelease: `${repo}/releases/tag/v${release.version}`,
   license: `${repo}/blob/main/LICENSE`,
   /** The installers the Release workflow attaches next to the DMG. */
   windows: windowsRelease
     ? {
-        x64: download(windowsRelease, installers(windowsRelease)[0]),
-        arm64: download(windowsRelease, installers(windowsRelease)[1]),
+        x64: download(windowsRelease, installerNames(windowsApp, windowsRelease)[0]),
+        arm64: download(windowsRelease, installerNames(windowsApp, windowsRelease)[1]),
         release: `${repo}/releases/tag/v${windowsRelease}`,
       }
     : null,

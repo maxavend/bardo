@@ -2,7 +2,7 @@
 import { DownloadIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import MacOnly from "@/components/site/MacOnly.astro"
-import { links, release, requirements, url, windowsRelease } from "@/lib/site"
+import { links, release, requirements, url, windowsApp, windowsRelease } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 interface Props {
@@ -16,14 +16,17 @@ interface Props {
 
 const { align = "start", class: className, hideOthers = false, windowsOnly = false } = Astro.props
 
+// Releases published before the new name still install "Bardo"; say so next to the button.
+const versionLabel = (version: string | null, app: string) => `Versión ${version}${app === "Parlans" ? "" : `, todavía con el nombre ${app}`}.`
+
 // One choice per computer; the page shows the first until the browser says otherwise,
 // so it reads right without JavaScript too.
 const choices = [
-  ...(windowsOnly ? [] : [{ platform: "mac", label: "Descargar para Mac", href: links.dmg, caption: `Gratis. ${requirements}. Versión ${release.version}.` }]),
+  ...(windowsOnly ? [] : [{ platform: "mac", label: "Descargar para Mac", href: links.dmg, caption: `Gratis. ${requirements}. ${versionLabel(release.version, release.app)}` }]),
   ...(links.windows
     ? [
-        { platform: "windows-x64", label: "Descargar para Windows", href: links.windows.x64, caption: `Gratis. Windows 11 en un PC x64 (Intel o AMD). Versión ${windowsRelease}.` },
-        { platform: "windows-arm64", label: "Descargar para Windows", href: links.windows.arm64, caption: `Gratis. Windows 11 en un PC ARM (Snapdragon). Versión ${windowsRelease}.` },
+        { platform: "windows-x64", label: "Descargar para Windows", href: links.windows.x64, caption: `Gratis. Windows 11 en un PC x64 (Intel o AMD). ${versionLabel(windowsRelease, windowsApp)}` },
+        { platform: "windows-arm64", label: "Descargar para Windows", href: links.windows.arm64, caption: `Gratis. Windows 11 en un PC ARM (Snapdragon). ${versionLabel(windowsRelease, windowsApp)}` },
       ]
     : []),
 ]
@@ -37,11 +40,11 @@ const choices = [
           <DownloadIcon data-icon="inline-start" aria-hidden="true" />
           {choice.label}
         </a>
-        <p class="text-sm text-faint">{choice.caption}</p>
+        <p class="max-w-[46ch] text-sm text-faint">{choice.caption}</p>
       </div>
     ))
   }
-  {!links.windows && <p data-windows-soon hidden class="text-sm text-faint max-sm:hidden">Bardo para Windows llega pronto.</p>}
+  {!links.windows && <p data-windows-soon hidden class="text-sm text-faint max-sm:hidden">Parlans para Windows llega pronto.</p>}
   {!hideOthers && <a class="text-link text-sm max-sm:hidden" href={url("descargar/#equipos")}>Otras descargas</a>}
   {
     !windowsOnly && (

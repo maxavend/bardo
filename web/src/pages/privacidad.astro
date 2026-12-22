@@ -5,7 +5,7 @@ import { links, url } from "@/lib/site"
 
 const rows = [
   { term: "Lo que guarda", detail: "El audio, el texto, tus correcciones y el nombre de cada participante." },
-  { term: "Dónde", detail: "En <code>~/Library/Application Support/Bardo</code>, en carpetas que solo tu usuario puede abrir." },
+  { term: "Dónde", detail: "En <code>~/Library/Application Support/Bardo</code>, en carpetas que solo tu usuario puede abrir. La carpeta conserva el nombre anterior de la app." },
   { term: "Qué usa internet", detail: "Solo la descarga de los modelos de voz y de hablantes, si faltan. Después, todo funciona sin conexión." },
   { term: "Qué permisos pide", detail: "El micrófono y, para grabar lo que suena en el Mac, el audio del sistema." },
   {
@@ -16,18 +16,18 @@ const rows = [
 ---
 
 <Layout
-  title="Privacidad en Bardo"
-  description="Qué guarda Bardo, dónde lo guarda y qué usa internet: el audio y el texto nunca salen de tu Mac."
+  title="Privacidad en Parlans"
+  description="Qué guarda Parlans, dónde lo guarda y qué usa internet: el audio y el texto nunca salen de tu Mac."
   current="privacidad"
 >
   <section class="shell pt-20 pb-12 max-lg:pt-12 max-sm:pt-8 max-sm:pb-8" aria-labelledby="page-title">
     <div class="flex flex-col gap-6">
       <h1 id="page-title" class="max-w-[14ch] text-display font-heading font-semibold">Tu audio no sale de tu Mac.</h1>
-      <p class="max-w-[44ch] text-lead text-soft">Bardo transcribe y reconoce cada voz en el propio Mac. Esto es lo que guarda y dónde.</p>
+      <p class="max-w-[44ch] text-lead text-soft">Parlans transcribe y reconoce cada voz en el propio Mac. Esto es lo que guarda y dónde.</p>
     </div>
   </section>
 
-  <section class="shell" aria-label="Qué guarda Bardo">
+  <section class="shell" aria-label="Qué guarda Parlans">
     <dl class="border-t">
       {
         rows.map((row) => (
@@ -42,7 +42,7 @@ const rows = [
   <section class="shell pt-24 max-lg:pt-16 max-sm:pt-10" aria-labelledby="next-title">
     <div class="flex flex-wrap items-center justify-between gap-8 rounded-[28px] bg-ground-2 p-12 max-sm:p-6">
       <div class="flex items-center gap-4">
-        <img class="h-16 w-auto" src={url("assets/marca/bardo-mascota-ai-v2-128.webp")} width="128" height="128" alt="" loading="lazy" decoding="async" />
+        <img class="size-14" src={url("assets/marca/parlans-icono.svg")} width="56" height="56" alt="" loading="lazy" decoding="async" />
         <div class="flex flex-col">
           <h2 id="next-title" class="text-title">Pruébalo en tu Mac</h2>
           <p class="text-sm text-soft">Gratis y de código abierto.</p>
