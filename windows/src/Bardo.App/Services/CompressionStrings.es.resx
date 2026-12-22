@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="IncompleteOutput" xml:space="preserve"><value>La pista comprimida está incompleta.</value></data>
+  <data name="UnifiedTrack" xml:space="preserve"><value>Pista unificada</value></data>
+  <data name="Microphone" xml:space="preserve"><value>Micrófono</value></data>
+  <data name="SystemAudio" xml:space="preserve"><value>Audio del sistema</value></data>
+  <data name="ConversationMix" xml:space="preserve"><value>Mezcla de la conversación</value></data>
+  <data name="StorageFailed" xml:space="preserve"><value>No se pudo acceder al almacenamiento de la biblioteca. {0}</value></data>
+  <data name="Audio" xml:space="preserve"><value>Audio</value></data>
+  <data name="LibraryOther" xml:space="preserve"><value>Otros archivos</value></data>
+  <data name="Models" xml:space="preserve"><value>Modelos</value></data>
+  <data name="FreeDisk" xml:space="preserve"><value>Espacio disponible</value></data>
+  <data name="Conversations" xml:space="preserve"><value>Conversaciones</value></data>
+  <data name="LargestFirst" xml:space="preserve"><value>De mayor a menor tamaño</value></data>
+  <data name="EmptyStorage" xml:space="preserve"><value>Tu biblioteca aún no tiene conversaciones.</value></data>
+  <data name="TrackSizes" xml:space="preserve"><value>Tamaño de las pistas</value></data>
+  <data name="ManageStorage" xml:space="preserve"><value>Administrar almacenamiento</value></data>
+  <data name="CompressEllipsis" xml:space="preserve"><value>Comprimir…</value></data>
+  <data name="RecycleEllipsis" xml:space="preserve"><value>Mover a la Papelera…</value></data>
+  <data name="RecycleSelected" xml:space="preserve"><value>¿Mover las conversaciones a la Papelera?</value></data>
+  <data name="RecycleStoragePrompt" xml:space="preserve"><value>Esto mueve las conversaciones seleccionadas ({0}) junto con su audio y sus transcripciones a la Papelera.</value></data>
+  <data name="WorkInProgress" xml:space="preserve"><value>Espera a que termine la transcripción o la identificación de participantes.</value></data>
+  <data name="SelectionCount" xml:space="preserve"><value>{0} conversaciones seleccionadas</value></data>
+  <data name="Format" xml:space="preserve"><value>Formato</value></data>
+  <data name="Bitrate" xml:space="preserve"><value>Bitrate</value></data>
+  <data name="Channels" xml:space="preserve"><value>Canales</value></data>
+  <data name="Stereo" xml:space="preserve"><value>Estéreo</value></data>
+  <data name="JoinTracks" xml:space="preserve"><value>Unir en una sola pista</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Guardar una copia</value></data>
+  <data name="Version" xml:space="preserve"><value>Versión</value></data>
+  <data name="Original" xml:space="preserve"><value>Original</value></data>
+  <data name="Compressed" xml:space="preserve"><value>Comprimido</value></data>
+  <data name="Conversation" xml:space="preserve"><value>Conversación</value></data>
+  <data name="PlaySample" xml:space="preserve"><value>Reproducir muestra</value></data>
+  <data name="PauseSample" xml:space="preserve"><value>Pausar muestra</value></data>
+  <data name="PreparingSample" xml:space="preserve"><value>Preparando la muestra…</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="CompressAudio" xml:space="preserve"><value>Comprimir audio</value></data>
+  <data name="CopySize" xml:space="preserve"><value>Copia de unos {0}</value></data>
+  <data name="SaveSize" xml:space="preserve"><value>Libera unos {0}</value></data>
+  <data name="NoSavings" xml:space="preserve"><value>Con estos ajustes no se libera espacio.</value></data>
+  <data name="OriginalsKept" xml:space="preserve"><value>Las grabaciones originales se conservan en la biblioteca.</value></data>
+  <data name="ReplaceJoined" xml:space="preserve"><value>Unos {0} → {1}. Unir reemplaza las pistas separadas y puede impedir escuchar a los participantes por separado.</value></data>
+  <data name="ReplaceTracks" xml:space="preserve"><value>Unos {0} → {1}. Las pistas se mantienen separadas.</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Elegir carpeta…</value></data>
+  <data name="Compress" xml:space="preserve"><value>Comprimir</value></data>
+  <data name="JoinAndCompress" xml:space="preserve"><value>Unir y comprimir</value></data>
+  <data name="ComparisonHelp" xml:space="preserve"><value>Escucha el mismo fragmento en las dos versiones.</value></data>
+  <data name="SampleFailed" xml:space="preserve"><value>No se pudo preparar la vista previa. {0}</value></data>
+  <data name="PreparingCompression" xml:space="preserve"><value>Preparando el audio…</value></data>
+  <data name="TrackProgress" xml:space="preserve"><value>Avance de la pista</value></data>
+  <data name="StopAfterCurrent" xml:space="preserve"><value>Detener después de esta conversación</value></data>
+  <data name="StoppingAfterCurrent" xml:space="preserve"><value>Se detendrá después de esta conversación…</value></data>
+  <data name="CompressionCounter" xml:space="preserve"><value>Conversación {0} de {1}</value></data>
+  <data name="EncodingTrack" xml:space="preserve"><value>Pista {0} de {1} · {2}</value></data>
+  <data name="SavedSpace" xml:space="preserve"><value>{0} de espacio liberado</value></data>
+  <data name="CopiedSize" xml:space="preserve"><value>{0} guardados como copias</value></data>
+  <data name="StoppedCount" xml:space="preserve"><value>Se detuvo después de {0} de {1} conversaciones.</value></data>
+  <data name="OpenCopies" xml:space="preserve"><value>Mostrar en el Explorador de archivos</value></data>
+  <data name="SingleTrack" xml:space="preserve"><value>{0} · {1} pista</value></data>
+  <data name="MultipleTracks" xml:space="preserve"><value>{0} · {1} pistas</value></data>
+  <data name="Done" xml:space="preserve"><value>Listo</value></data>
+</root>

@@ -26,6 +26,10 @@ if ($Published) {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 }
 
+if (-not (Test-Path (Join-Path $publish "ffmpeg/ffmpeg.exe")) -or -not (Test-Path (Join-Path $publish "ffmpeg/ffprobe.exe"))) {
+    throw "The published app is missing its bundled audio codecs. Publish Bardo for Windows before building its installer."
+}
+
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (-not (Test-Path $iscc)) {
     choco install innosetup --yes --no-progress | Out-Null

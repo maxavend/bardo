@@ -185,7 +185,14 @@ public sealed class CaptureRecorder : IDisposable
         public async Task StopAsync(double elapsed)
         {
             _capture.StopRecording();
-            await Task.WhenAny(_stopped.Task, Task.Delay(TimeSpan.FromSeconds(2))).ConfigureAwait(false);
+            try
+            {
+                await _stopped.Task.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                // Some devices never send RecordingStopped. Finalize the track anyway.
+            }
             lock (_gate)
             {
                 if (_isClosed) return;
