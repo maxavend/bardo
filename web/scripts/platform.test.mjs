@@ -24,7 +24,7 @@ test("Firefox and Safari are read from the user agent", async () => {
   assert.equal(await detectPlatform({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15", maxTouchPoints: 0 }), "mac")
 })
 
-test("phones and iPads are not computers Bardo runs on", async () => {
+test("phones and iPads are not computers the app runs on", async () => {
   assert.equal(await detectPlatform({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", maxTouchPoints: 5 }), "other")
   assert.equal(await detectPlatform({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)" }), "other")
   assert.equal(await detectPlatform(chromium("Android", "arm", true)), "other")

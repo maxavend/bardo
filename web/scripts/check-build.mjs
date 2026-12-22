@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { readFileSync, existsSync, statSync } from "node:fs"
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs"
 import { resolve } from "node:path"
 
 const root = resolve("dist")
+const site = "https://bardodesktop.maxavend.com"
 const routes = ["", "descargar", "privacidad", "novedades"]
 
 for (const route of routes) {
@@ -39,16 +40,26 @@ for (const route of routes) {
   // Every download names the tag it comes from, and the file in it carries that same version.
   const downloads = [...html.matchAll(/href="https:\/\/github\.com\/maxavend\/bardo\/releases\/download\/([^"]+)"/g)].map(([, path]) => path)
   for (const path of downloads) {
+    // Test builds live in their own prereleases, tagged preview-<version>-<date>.
     const preview = path.match(/^preview-(\d+\.\d+\.\d+)-\d{8}\/(.+)$/)
     const [, version, name] = preview ?? path.match(/^v(\d+\.\d+\.\d+)\/(.+)$/) ?? []
-    const allowedFiles = [
-      `Bardo-${version}${preview ? "-Test" : ""}.dmg`,
-      `Bardo-${version}-Setup-x64.exe`,
-      `Bardo-${version}-Setup-arm64.exe`,
-    ]
-    assert.ok(version && allowedFiles.includes(name), `${route || "/"}: odd download ${path}`)
+    const app = name?.match(/^(Parlans|Bardo)-/)?.[1]
+    const allowed = [`${app}-${version}${preview ? "-Test" : ""}.dmg`, `${app}-${version}-Setup-x64.exe`, `${app}-${version}-Setup-arm64.exe`]
+    assert.ok(version && app && allowed.includes(name), `${route || "/"}: odd download ${path}`)
   }
   if (route === "" || route === "descargar") assert.ok(downloads.some(path => path.endsWith(".dmg")), `${route || "/"}: no Mac download`)
+
+  // Brand: metadata always says Parlans. "Bardo" is only read where it is a real name: a
+  // release that still installs it (which the page must then say) or the app's data folder.
+  const label = route || "/"
+  const canonical = `${site}/${route ? `${route}/` : ""}`
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`), `${label}: wrong canonical URL`)
+  assert.ok(html.includes(`property="og:image" content="${site}/compartir-1200x630.png"`), `${label}: no share image`)
+  assert.ok(html.match(/<title>([^<]*)<\/title>/)?.[1].includes("Parlans"), `${label}: title without the name`)
+  for (const [, value] of markup.matchAll(/\s(?:alt|aria-label|title|content)="([^"]*)"/g)) assert.ok(!value.includes("Bardo"), `${label}: old name in "${value}"`)
+  const visible = markup.replace(/<[^>]+>/g, " ").replace("Application Support/Bardo", "")
+  const old = downloads.some(path => /\/Bardo-/.test(path))
+  assert.equal(visible.includes("Bardo"), old, old ? `${label}: does not say the download is still called Bardo` : `${label}: old name in the text`)
 
   if (route) {
     assert.ok(!html.includes("<astro-island"), `${route}: secondary page should not hydrate React`)
@@ -62,3 +73,10 @@ for (const route of routes) {
 const headers = readFileSync(resolve(root, "_headers"), "utf8")
 assert.ok(headers.includes("frame-ancestors 'none'"))
 assert.ok(headers.includes("max-age=31536000, immutable"))
+
+const sitemap = readFileSync(resolve(root, "sitemap.xml"), "utf8")
+for (const route of routes) assert.ok(sitemap.includes(`<loc>${site}/${route ? `${route}/` : ""}</loc>`), `Sitemap misses ${route || "/"}`)
+assert.ok(readFileSync(resolve(root, "robots.txt"), "utf8").includes(`${site}/sitemap.xml`))
+for (const name of readdirSync(resolve(root, "_astro")).filter(name => name.endsWith(".js"))) {
+  assert.ok(!readFileSync(resolve(root, "_astro", name), "utf8").includes("Bardo"), `${name}: old name in a script`)
+}

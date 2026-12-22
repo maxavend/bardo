@@ -7,7 +7,7 @@ type Sharing = {
 export async function shareLink(url: string, browser: Sharing): Promise<"shared" | "cancelled" | "copied" | "manual"> {
   if (browser.share) {
     try {
-      await browser.share({ title: "Bardo para Mac", url })
+      await browser.share({ title: "Parlans para Mac", url })
       return "shared"
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return "cancelled"

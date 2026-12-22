@@ -3,47 +3,50 @@ import { DownloadIcon } from "lucide-react"
 import Layout from "@/layouts/main.astro"
 import DownloadCta from "@/components/site/DownloadCta.astro"
 import { buttonVariants } from "@/components/ui/button"
-import { links, preview, release, url, windowsRelease } from "@/lib/site"
+import { links, preview, release, url, windowsApp, windowsRelease } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-// Every computer Bardo runs on, so anyone can pick another one than the page guessed.
+// Every computer the app runs on, so anyone can pick another one than the page guessed.
 const computers = [
   {
     platform: "mac",
     name: "Mac",
     detail: "Apple silicon (M1 o posterior), macOS 15 o posterior",
-    file: `Bardo-${release.version}.dmg`,
+    file: `${release.app}-${release.version}.dmg`,
     href: links.dmg,
   },
   {
     platform: "windows-x64",
     name: "Windows",
     detail: "PC x64, con procesador Intel o AMD, y Windows 11",
-    file: windowsRelease ? `Bardo-${windowsRelease}-Setup-x64.exe` : null,
+    file: windowsRelease ? `${windowsApp}-${windowsRelease}-Setup-x64.exe` : null,
     href: links.windows?.x64 ?? null,
   },
   {
     platform: "windows-arm64",
     name: "Windows en ARM",
     detail: "PC ARM, con procesador Snapdragon, y Windows 11",
-    file: windowsRelease ? `Bardo-${windowsRelease}-Setup-arm64.exe` : null,
+    file: windowsRelease ? `${windowsApp}-${windowsRelease}-Setup-arm64.exe` : null,
     href: links.windows?.arm64 ?? null,
   },
 ]
 
+// Steps name what the visitor sees on screen: the installed app, still "Bardo" in older releases.
+const formerNames = [...new Set([release.app, ...(windowsRelease ? [windowsApp] : [])])].filter(app => app !== "Parlans")
+
 const macSteps = [
-  { title: "Copia Bardo a Aplicaciones", text: "Abre el <code>.dmg</code> y arrastra el ícono de Bardo a la carpeta Aplicaciones." },
-  { title: "Abre Bardo desde Aplicaciones", text: "Si macOS avisa que no puede verificar Bardo, cierra el aviso. La app aún no está notarizada por Apple." },
+  { title: `Copia ${release.app} a Aplicaciones`, text: `Abre el <code>.dmg</code> y arrastra el ícono de ${release.app} a la carpeta Aplicaciones.` },
+  { title: `Abre ${release.app} desde Aplicaciones`, text: `Si macOS avisa que no puede verificar ${release.app}, cierra el aviso. La app aún no está notarizada por Apple.` },
   {
     title: "Autoriza la primera apertura",
-    text: "En <strong>Configuración del Sistema &rsaquo; Privacidad y seguridad</strong>, busca el aviso de Bardo. Elige <strong>Abrir de todos modos</strong> y confirma.",
+    text: `En <strong>Configuración del Sistema &rsaquo; Privacidad y seguridad</strong>, busca el aviso de ${release.app}. Elige <strong>Abrir de todos modos</strong> y confirma.`,
   },
 ]
 
 const windowsSteps = [
-  { title: "Abre el instalador", text: "Usa el <code>.exe</code> x64 en un PC Intel o AMD y el ARM64 en un PC con procesador ARM. Bardo se instala para tu cuenta." },
+  { title: "Abre el instalador", text: `Usa el <code>.exe</code> x64 en un PC Intel o AMD y el ARM64 en un PC con procesador ARM. ${windowsApp} se instala para tu cuenta.` },
   { title: "Confirma el aviso de Windows", text: "El instalador aún no tiene firma de editor. Si ves «Windows protegió su PC», elige <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>." },
-  { title: "Termina la instalación", text: "Sigue los pasos del instalador. Cuando termine, busca Bardo en el menú Inicio." },
+  { title: "Termina la instalación", text: `Sigue los pasos del instalador. Cuando termine, busca ${windowsApp} en el menú Inicio.` },
 ]
 
 const installGuides = [
@@ -59,17 +62,17 @@ const ways = [
 ---
 
 <Layout
-  title="Descargar Bardo"
+  title="Descargar Parlans"
   description={windowsRelease
-    ? "Descarga Bardo para Mac o Windows: elige tu equipo, instálalo y ábrelo la primera vez."
-    : "Descarga Bardo para Mac con Apple silicon y macOS 15 o posterior: cómo instalarlo y abrirlo la primera vez."}
+    ? "Descarga Parlans para Mac o Windows: elige tu equipo, instálalo y ábrelo la primera vez."
+    : "Descarga Parlans para Mac con Apple silicon y macOS 15 o posterior: cómo instalarlo y abrirlo la primera vez."}
   current="descargar"
 >
   <section class="shell pt-20 pb-16 max-lg:pt-12 max-sm:pt-8 max-sm:pb-8" aria-labelledby="page-title">
     <div class="flex items-center gap-12 max-lg:flex-col max-lg:items-start max-lg:gap-6">
-      <img class="size-40 shrink-0 max-lg:size-24" src={url("assets/marca/icono-bardo.webp")} width="320" height="320" alt="Ícono de Bardo" />
+      <img class="size-40 shrink-0 max-lg:size-24" src={url("assets/marca/parlans-icono.svg")} width="160" height="160" alt="" />
       <div class="flex flex-col items-start gap-6">
-        <h1 id="page-title" class="text-display font-heading font-semibold">Descargar Bardo</h1>
+        <h1 id="page-title" class="text-display font-heading font-semibold">Descargar Parlans</h1>
         <p class="max-w-[44ch] text-lead text-soft">
           {windowsRelease ? "Para Mac y Windows. Se instala como cualquier app, con un paso más la primera vez." : "Se instala como cualquier app de Mac, con un paso más la primera vez."}
         </p>
@@ -124,7 +127,14 @@ const ways = [
 
   <section id="instalacion" class="shell scroll-mt-24 py-16 max-sm:py-8" aria-labelledby="install-title">
     <div class="flex flex-col items-start gap-5">
-      <h2 id="install-title" class="text-headline font-heading font-semibold">Cómo instalar Bardo</h2>
+      <h2 id="install-title" class="text-headline font-heading font-semibold">Cómo instalar Parlans</h2>
+      {
+        formerNames.map(name => (
+          <p class="max-w-[52ch] text-lead text-soft">
+            Parlans antes se llamaba {name}. La versión {name === release.app ? release.version : `${windowsRelease} para Windows`} todavía se instala con ese nombre y su ícono anterior.
+          </p>
+        ))
+      }
       <nav aria-label="Instrucciones por sistema" class="flex flex-wrap gap-3">
         <a class={buttonVariants({ variant: "outline", size: "sm" })} href="#instalar-windows">En Windows</a>
         <a class={buttonVariants({ variant: "outline", size: "sm" })} href="#instalar-mac">En Mac</a>
@@ -188,7 +198,7 @@ const ways = [
           Necesitas un Mac con Apple silicon y macOS 15 o posterior. Para saberlo, abre el menú Apple &rsaquo; Acerca de este Mac:
           junto a «Chip» debe decir Apple M1 o posterior.
         </p>
-        <p>Bardo no funciona en Mac con procesador Intel.</p>
+        <p>Parlans no funciona en Mac con procesador Intel.</p>
         {
           windowsRelease && (
             <p>
@@ -205,9 +215,9 @@ const ways = [
       <img
         class="mx-auto h-auto w-full max-w-[620px] shadow-float rounded-capture"
         src={url("assets/capturas/elegir-transcripcion.webp")}
-        width="1020"
-        height="1080"
-        alt="Bardo pregunta cómo transcribir: Rápido, Equilibrado o Preciso"
+        width="1060"
+        height="1260"
+        alt="La app pregunta cómo transcribir: Rápido, Equilibrado o Preciso"
         loading="lazy" decoding="async"
       />
       <div class="flex flex-col gap-6">
@@ -247,8 +257,8 @@ const ways = [
         </ul>
         <p class="text-sm text-faint">
           {windowsRelease
-            ? "Además, para reconocer a cada hablante: 11 MB en Mac, ya incluidos en Windows. Después, Bardo transcribe sin conexión. Puedes cambiar de opción cuando quieras, en Ajustes o Configuración."
-            : "Además, 11 MB para reconocer a cada hablante. Después, Bardo transcribe sin conexión. Puedes cambiar de opción cuando quieras, en Ajustes."}
+            ? "Además, para reconocer a cada hablante: 11 MB en Mac, ya incluidos en Windows. Después, Parlans transcribe sin conexión. Puedes cambiar de opción cuando quieras, en Ajustes o Configuración."
+            : "Además, 11 MB para reconocer a cada hablante. Después, Parlans transcribe sin conexión. Puedes cambiar de opción cuando quieras, en Ajustes."}
         </p>
       </div>
     </div>
@@ -261,10 +271,10 @@ const ways = [
         <p class="text-sm text-faint">Opcional, para quien quiera verificar que el archivo es el original.</p>
       </div>
       <div class="flex flex-col gap-3">
-        <pre class="overflow-x-auto rounded-xl bg-ground p-5 font-mono text-sm text-foreground"><code>shasum -a 256 Bardo-{release.version}.dmg</code></pre>
+        <pre class="overflow-x-auto rounded-xl bg-ground p-5 font-mono text-sm text-foreground"><code>shasum -a 256 {release.app}-{release.version}.dmg</code></pre>
         {
           windowsRelease && (
-            <pre class="overflow-x-auto rounded-xl bg-ground p-5 font-mono text-sm text-foreground"><code>Get-FileHash Bardo-{windowsRelease}-Setup-x64.exe</code></pre>
+            <pre class="overflow-x-auto rounded-xl bg-ground p-5 font-mono text-sm text-foreground"><code>Get-FileHash {windowsApp}-{windowsRelease}-Setup-x64.exe</code></pre>
           )
         }
         <p class="text-sm text-soft">

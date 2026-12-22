@@ -3,12 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border-[1.5px] bg-clip-padding font-semibold whitespace-nowrap no-underline transition-[background-color,border-color,color,translate] duration-200 ease-out-expo select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-full border-[1.5px] bg-clip-padding font-semibold whitespace-nowrap no-underline transition-[background-color,border-color,color,translate] duration-200 ease-out-expo select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring active:opacity-100 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-transparent disabled:bg-ground-3 disabled:text-faint aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-ground-3 aria-disabled:text-faint aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground hover:bg-primary/85",
+          "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
         outline:
           "border-line-strong bg-transparent text-foreground hover:border-soft hover:bg-ground-3 aria-expanded:bg-ground-3",
         secondary:

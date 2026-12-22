@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react"
 
 /*
- * A simulated recording, drawn the way Bardo's live recorder draws it
+ * A simulated recording, drawn the way the app's live recorder draws it
  * (LiveRecorderView.swift): 2pt bars every 4pt, one per 50 ms, gliding left with
  * the clock; the Mac's audio rises above the line, coloured by whoever is speaking,
  * and your microphone falls below it in blue. Who speaks follows the conversation

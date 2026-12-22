@@ -3,7 +3,7 @@ import { links, release, requirements, url, windowsRelease, windowsRequirements 
 
 const columns = [
   {
-    title: "Bardo",
+    title: "Parlans",
     items: [
       { label: "Descargar", href: url("descargar/") },
       { label: "Novedades", href: url("novedades/") },
@@ -24,12 +24,10 @@ const columns = [
 <footer class="mt-24 bg-ground-2 max-lg:mt-16 max-sm:mt-12">
   <div class="shell grid grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)] gap-12 py-16 max-lg:grid-cols-2 max-sm:gap-8 max-sm:py-10">
     <div class="flex flex-col items-start gap-5 max-lg:col-span-2">
-      <a class="inline-flex items-center gap-3 no-underline" href={url()} aria-label="Bardo, inicio">
-        <img class="h-16 w-auto" src={url("assets/marca/bardo-mascota-ai-v2-128.webp")} width="128" height="128" alt="" loading="lazy" decoding="async" />
-        <span class="flex flex-col">
-          <span class="font-heading text-3xl font-semibold tracking-[-0.01em] text-foreground">Bardo</span>
-          <span class="text-sm text-soft">{windowsRelease ? "Transcripción privada para Mac y Windows" : "Transcripción privada para Mac"}</span>
-        </span>
+      <a class="inline-flex flex-col items-start gap-2 no-underline" href={url()} aria-label="Parlans, inicio">
+        <!-- The file keeps clear space around the mark; pull it back so the bars align with the text. -->
+        <img class="-ml-[5px] h-11 w-auto" src={url("assets/marca/parlans-horizontal-oscuro.svg")} width="141" height="44" alt="" loading="lazy" decoding="async" />
+        <span class="text-sm text-soft">{windowsRelease ? "Transcripción privada para Mac y Windows" : "Transcripción privada para Mac"}</span>
       </a>
       <p class="max-w-[38ch] text-sm text-faint">
         {requirements}{windowsRelease && `, o ${windowsRequirements}`}. <a class="text-link whitespace-nowrap" href={url("novedades/")}>Versión {release.version}</a>, del {release.dateLabel}.

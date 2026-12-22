@@ -6,7 +6,7 @@ const url = "https://example.com/descargar/"
 
 test("sharing succeeds without altering the clipboard", async () => {
   assert.equal(await shareLink(url, {
-    async share(data) { assert.deepEqual(data, { title: "Bardo para Mac", url }) },
+    async share(data) { assert.deepEqual(data, { title: "Parlans para Mac", url }) },
     clipboard: { async writeText() { assert.fail("Unexpected clipboard write") } },
   }), "shared")
 })

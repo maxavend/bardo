@@ -3,42 +3,64 @@
 @custom-variant data-vertical (&[data-orientation="vertical"]);
 
 @font-face {
-  font-family: "Geist Variable";
+  font-family: "Instrument Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Grenze";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("@fontsource/grenze/files/grenze-latin-600-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  src: url("../assets/fonts/InstrumentSans-Variable.woff2") format("woff2");
 }
 
 /*
- * Bardo's world: the app's own graphite, the way the Mac draws it in dark mode.
- * Colour only ever means something: the bard's purple is the brand and the focus,
- * and the three speaker hues appear only where speakers do.
+ * Parlans: yellow and ink. Pages sit on ink with paper text, and yellow is the action.
+ * A section with data-surface="yellow" swaps the same roles: ink text, ink action.
+ * Yellow is never text or an icon on a light surface (1.5:1).
  */
+:root,
+[data-surface="ink"] {
+  --yellow: #ffc928;
+  --ink: #1d1a14;
+  --paper: #fff9ea;
+
+  --ground: var(--ink);
+  --ground-2: #26221a;
+  --ground-3: #322d23;
+  --line: #403a2e;
+  --line-strong: #857b68;
+  --text: var(--paper);
+  --text-soft: #d2cab8;
+  --text-faint: #a59c88;
+
+  --primary: var(--yellow);
+  --primary-foreground: var(--ink);
+  --primary-hover: #ffd85c;
+  --primary-active: #f2ba12;
+  --ring: var(--yellow);
+  --selection: var(--yellow);
+  --selection-foreground: var(--ink);
+}
+
+[data-surface="yellow"] {
+  --ground: var(--yellow);
+  --ground-2: #ffd34d;
+  --ground-3: #f2ba12;
+  --line: #c0951a;
+  --line-strong: #6e5c1c;
+  --text: var(--ink);
+  --text-soft: #332c18;
+  --text-faint: #4a3f1c;
+
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --primary-hover: #3a3428;
+  --primary-active: #0f0d09;
+  --ring: var(--ink);
+  --selection: var(--ink);
+  --selection-foreground: var(--paper);
+}
+
 :root {
   color-scheme: dark;
 
-  /* #121016, the ground of the owner's portfolio covers and slides */
-  --ground: oklch(17.8% 0.013 300);
-  --ground-2: oklch(20.8% 0.013 300);
-  --ground-3: oklch(25.5% 0.014 300);
-  --line: oklch(32% 0.013 300);
-  --line-strong: oklch(46% 0.01 290);
-  --text: oklch(97% 0.004 290);
-  --text-soft: oklch(80% 0.008 290);
-  --text-faint: oklch(67% 0.01 290);
-
-
-  --bard: oklch(66% 0.16 302);
-  /* the privacy chapter: the bard's purple, deep enough to hold text */
-  --bard-field: oklch(23% 0.055 302);
   --voice-you: oklch(66% 0.17 252);
   --voice-2: oklch(74% 0.15 60);
   --voice-3: oklch(75% 0.17 148);
@@ -47,25 +69,6 @@
 
   --shadow-float: 0 24px 48px -12px oklch(0% 0 0 / 0.55), 0 2px 6px oklch(0% 0 0 / 0.35);
 
-  /* shadcn roles */
-  --background: var(--ground);
-  --foreground: var(--text);
-  --card: var(--ground-2);
-  --card-foreground: var(--text);
-  --popover: var(--ground-3);
-  --popover-foreground: var(--text);
-  --primary: var(--text);
-  --primary-foreground: var(--ground);
-  --secondary: var(--ground-3);
-  --secondary-foreground: var(--text);
-  --muted: var(--ground-2);
-  --muted-foreground: var(--text-faint);
-  --accent: var(--ground-3);
-  --accent-foreground: var(--text);
-  --destructive: oklch(70% 0.17 25);
-  --border: var(--line);
-  --input: var(--line-strong);
-  --ring: var(--bard);
   --radius: 0.75rem;
 
   --gutter: 64px;
@@ -85,6 +88,26 @@
   --reveal-ease: ease-in-out;
 }
 
+/* shadcn roles, resolved again inside each surface */
+:root,
+[data-surface] {
+  --background: var(--ground);
+  --foreground: var(--text);
+  --card: var(--ground-2);
+  --card-foreground: var(--text);
+  --popover: var(--ground-3);
+  --popover-foreground: var(--text);
+  --secondary: var(--ground-3);
+  --secondary-foreground: var(--text);
+  --muted: var(--ground-2);
+  --muted-foreground: var(--text-faint);
+  --accent: var(--ground-3);
+  --accent-foreground: var(--text);
+  --destructive: oklch(70% 0.17 25);
+  --border: var(--line);
+  --input: var(--line-strong);
+}
+
 @media (max-width: 64rem) {
   :root { --gutter: 32px; }
 }
@@ -97,34 +120,34 @@
 
 @theme {
   --text-display: clamp(2.75rem, 4.4vw + 1rem, 5.5rem);
-  --text-display--line-height: 1.04;
-  --text-display--letter-spacing: -0.015em;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
   --text-headline: clamp(2rem, 2.6vw + 1rem, 3.5rem);
   --text-headline--line-height: 1.1;
-  --text-headline--letter-spacing: -0.01em;
+  --text-headline--letter-spacing: -0.03em;
   --text-title: 1.375rem;
   --text-title--line-height: 1.2;
   --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
   --text-lead: clamp(1.125rem, 0.4vw + 1rem, 1.3125rem);
   --text-lead--line-height: 1.5;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Grenze", ui-serif, Georgia, serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-ground: var(--ground);
   --color-ground-2: var(--ground-2);
   --color-ground-3: var(--ground-3);
+  --color-ink: var(--ink);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-text: var(--text);
   --color-soft: var(--text-soft);
   --color-faint: var(--text-faint);
-  --color-bard: var(--bard);
-  --color-bard-field: var(--bard-field);
   --color-voice-you: var(--voice-you);
   --color-voice-2: var(--voice-2);
   --color-voice-3: var(--voice-3);
@@ -142,6 +165,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -184,6 +209,10 @@
   * {
     @apply border-border;
   }
+  [data-surface] {
+    background-color: var(--ground);
+    color: var(--text);
+  }
   html,
   body {
     overflow-x: clip;
@@ -197,12 +226,12 @@
     @apply bg-background text-foreground antialiased;
     font-size: 1rem;
     line-height: 1.55;
-    caret-color: var(--bard);
+    caret-color: var(--yellow);
   }
   h1,
   h2,
   h3 {
-    font-weight: 700;
+    font-weight: 600;
     text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
@@ -211,11 +240,11 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: color-mix(in oklab, var(--bard) 45%, transparent);
-    color: var(--text);
+    background: var(--selection);
+    color: var(--selection-foreground);
   }
   :focus-visible {
-    outline: 2px solid var(--bard);
+    outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
   a:active {
@@ -379,7 +408,7 @@
 .image-reveal-ready .t-skel.image-skel .t-skel-skeleton {
   display: block;
   overflow: hidden;
-  background: linear-gradient(135deg, oklch(25% 0.035 300), oklch(21% 0.025 300));
+  background: linear-gradient(135deg, var(--ground-3), var(--ground-2));
 }
 .image-reveal-ready .t-skel.image-skel .t-skel-content {
   opacity: 0;
@@ -400,9 +429,6 @@
 @keyframes image-skel-shimmer {
   to { background-position-x: -220%; }
 }
-.image-skel-mascot { overflow: visible !important; }
-.image-skel-mascot .t-skel-skeleton { border-radius: 50%; }
-.image-skel-player { border-radius: var(--capture-radius); }
 
 @media (prefers-reduced-motion: reduce) {
   .image-skel-shimmer { animation: none !important; }
@@ -441,10 +467,12 @@
 }
 
 /* Browser chrome gets a stable opaque edge; interactive content respects every inset. */
-.browser-theme-edge { position: fixed; inset: 0 0 auto; height: max(12px, env(safe-area-inset-top, 0px)); background: var(--ground); z-index: 39; pointer-events: none; }
+.browser-theme-edge { background-color: var(--ground); position: fixed; inset: 0 0 auto; height: max(12px, env(safe-area-inset-top, 0px)); z-index: 39; pointer-events: none; }
 header.sticky { padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
-/* The canvas exposed below the final page edge matches Footer.astro. */
-html { background-color: var(--ground-2); }
+/* The canvas exposed past the page's edges: the top's colour, or Footer.astro's while it is in view (canvas-edge.ts). */
+html { background-color: var(--ground); }
+html[data-canvas="yellow"] { background-color: var(--yellow); }
+html[data-at-footer] { background-color: var(--ground-2); }
 body > footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media print { .browser-theme-edge { display: none; } }
 header.sticky { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
@@ -455,7 +483,7 @@ body > main, body > footer { padding-left: env(safe-area-inset-left, 0px); paddi
 .browser-scroll-fade {
   position: fixed;
   inset: max(12px, env(safe-area-inset-top, 0px)) 0 auto;
-  height: 7rem;
+  height: 5rem;
   z-index: 39;
   pointer-events: none;
   background: linear-gradient(to bottom, var(--ground) 0%, var(--ground) 12%, transparent 100%);

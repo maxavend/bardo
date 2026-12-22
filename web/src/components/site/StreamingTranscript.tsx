@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
  * A meeting arriving the way live transcription does. Each passage takes its full
  * space the moment it arrives (so the column glides once, never line by line), then
  * its words resolve in order through opacity, with a breath after each sentence. Older passages dim as they
- * rise. The meeting is invented; every feature it mentions is Bardo's.
+ * rise. The meeting is invented; every feature it mentions is the app's.
  */
 
 const KEEP = 4
@@ -22,7 +22,7 @@ const diego = { speaker: "Diego", color: "bg-voice-3", voice: 2 }
 
 const conversation = [
   { ...you, text: "Antes de partir: ¿alguien está tomando notas?" },
-  { ...valentina, text: "Nadie. Bardo está transcribiendo mientras hablamos." },
+  { ...valentina, text: "Nadie. Parlans está transcribiendo mientras hablamos." },
   { ...diego, text: "¿Y esa grabación termina en algún servidor?" },
   { ...you, text: "No sale del Mac. Funciona incluso sin internet." },
   { ...valentina, text: "Y distingue cada voz. Después le ponemos nombre." },
