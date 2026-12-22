@@ -5,12 +5,6 @@ import Feature from "@/components/site/Feature.astro"
 import { HeroDemo } from "@/components/site/HeroDemo"
 import { links, url } from "@/lib/site"
 
-const returns = [
-  { title: "Cada voz, con su nombre", text: "Escucha una muestra de cada voz, ponle nombre o junta a quien aparezca dos veces." },
-  { title: "Encuentra cualquier frase", text: "Una búsqueda recorre toda la biblioteca y resalta cada coincidencia." },
-  { title: "Escúchala con subtítulos", text: "La onda se colorea por voz, cada palabra se enciende al sonar y los silencios se saltan." },
-]
-
 const privacy = [
   { title: "Se guarda en tu Mac", text: "El audio, el texto y cada nombre quedan en una carpeta que solo tu usuario puede abrir." },
   {
@@ -92,11 +86,12 @@ const privacy = [
     <div class="shell">
       <div class="mb-12 flex flex-col items-center gap-5 text-center max-sm:mb-6" data-reveal>
         <h2 id="return-title" class="max-w-[18ch] text-headline font-heading font-semibold">Vuelve a cualquier conversación.</h2>
-        <p class="max-w-[46ch] text-lead text-soft">Sin escucharla entera: cada voz tiene su nombre y cada frase se puede buscar.</p>
+        <p class="max-w-[46ch] text-lead text-balance text-soft">Sin escucharla entera: cada voz tiene su nombre y cada frase se puede buscar.</p>
       </div>
 
-      <div class="relative mx-auto max-w-[1180px] pb-[15%] max-lg:pb-0" data-reveal data-reveal-delay="1">
-        <div class="t-skel image-skel image-skel-player mx-auto w-[78%] max-lg:w-full" data-image-reveal data-state="loading">
+      <!-- Each way back sits with its own picture: the player at full width, then the sheet and the search at their real size. -->
+      <div class="flex flex-col gap-8 max-sm:gap-6" data-reveal data-reveal-delay="1">
+        <div class="t-skel image-skel image-skel-player" data-image-reveal data-state="loading">
           <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
           <picture class="t-skel-content block">
             <source media="(max-width: 40rem)" srcset={url("assets/capturas/reproductor-completo-960.webp")} width="960" height="600" />
@@ -110,41 +105,63 @@ const privacy = [
             />
           </picture>
         </div>
-        <div class="t-skel image-skel image-skel-participants absolute bottom-0 left-0 w-[30%] max-lg:relative max-lg:mt-6 max-lg:w-[80%] max-sm:mx-auto max-sm:w-[92%]" data-image-reveal data-state="loading">
-          <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
-          <img
-            class="t-skel-content h-auto w-full shadow-float rounded-capture"
-            src={url("assets/capturas/participantes.webp")}
-            width="1034"
-            height="694"
-            alt="La hoja Participantes: Tú, Participante 1 y Participante 2, cada uno con una muestra, un nombre y la opción Fusionar"
-            loading="lazy" decoding="async"
-          />
-        </div>
-        <div
-          class="absolute top-[14%] right-0 flex w-[27%] flex-col gap-3 max-lg:relative max-lg:top-0 max-lg:mt-6 max-lg:ml-auto max-lg:w-[60%] max-sm:mx-auto max-sm:w-[84%] max-sm:max-w-80"
-        >
-          <div class="t-skel image-skel" data-image-reveal data-state="loading">
-            <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
-            <img class="t-skel-content h-auto w-full shadow-float rounded-capture" src={url("assets/capturas/busqueda-campo.webp")} width="646" height="68" alt="El campo de búsqueda con la palabra «horario»" loading="lazy" decoding="async" />
-          </div>
-          <div class="t-skel image-skel" data-image-reveal data-state="loading">
-            <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
-            <img class="t-skel-content h-auto w-full shadow-float rounded-capture" src={url("assets/capturas/busqueda-lista.webp")} width="612" height="790" alt="Cuatro conversaciones que mencionan «horario», cada una con la frase donde aparece" loading="lazy" decoding="async" />
-          </div>
+        <div class="mx-auto flex flex-col items-center gap-2 text-center max-sm:items-start max-sm:text-left">
+          <h3 class="text-title">Escúchala con subtítulos</h3>
+          <p class="max-w-[46ch] text-balance text-soft">La onda se colorea por voz, cada palabra se enciende al sonar y los silencios se saltan.</p>
         </div>
       </div>
 
-      <ul class="mt-16 grid grid-cols-3 gap-12 max-lg:mt-12 max-lg:grid-cols-1 max-lg:gap-8 max-sm:mt-8 max-sm:gap-6">
-        {
-          returns.map((item) => (
-            <li class="flex flex-col gap-2 border-t pt-6" data-reveal data-reveal-delay={String(Math.min(2, returns.indexOf(item)))}>
-              <h3 class="text-title">{item.title}</h3>
-              <p class="text-soft">{item.text}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="mt-20 grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-6 max-lg:mt-16 max-lg:grid-cols-1 max-sm:mt-10">
+        <article class="flex flex-col justify-between gap-10 rounded-[28px] bg-ground-3 p-10 max-sm:gap-6 max-sm:rounded-2xl max-sm:p-5" data-reveal>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-title">Cada voz, con su nombre</h3>
+            <p class="max-w-[44ch] text-soft">Escucha una muestra de cada voz, ponle nombre o junta a quien aparezca dos veces.</p>
+          </div>
+          <div class="mx-auto w-full max-w-[517px]">
+            <div class="t-skel image-skel" data-image-reveal data-state="loading">
+              <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
+              <img
+                class="t-skel-content h-auto w-full shadow-float rounded-capture"
+                src={url("assets/capturas/participantes.webp")}
+                width="1034"
+                height="694"
+                alt="La hoja Participantes: Tú, Participante 1 y Participante 2, cada uno con una muestra, un nombre y la opción Fusionar"
+                loading="lazy" decoding="async"
+              />
+            </div>
+          </div>
+        </article>
+        <article class="flex flex-col justify-between gap-10 rounded-[28px] bg-ground-3 p-10 max-sm:gap-6 max-sm:rounded-2xl max-sm:p-5" data-reveal data-reveal-delay="1">
+          <div class="flex flex-col gap-2">
+            <h3 class="text-title">Encuentra cualquier frase</h3>
+            <p class="max-w-[36ch] text-soft">Una búsqueda recorre toda la biblioteca y resalta cada coincidencia.</p>
+          </div>
+          <div class="mx-auto flex w-full max-w-80 flex-col gap-3">
+            <div class="t-skel image-skel" data-image-reveal data-state="loading">
+              <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
+              <img
+                class="t-skel-content h-auto w-full shadow-float rounded-capture"
+                src={url("assets/capturas/busqueda-campo.webp")}
+                width="646"
+                height="68"
+                alt="El campo de búsqueda con la palabra «horario»"
+                loading="lazy" decoding="async"
+              />
+            </div>
+            <div class="t-skel image-skel" data-image-reveal data-state="loading">
+              <div class="t-skel-skeleton is-pulsing" aria-hidden="true"><div class="image-skel-shimmer"></div></div>
+              <img
+                class="t-skel-content h-auto w-full shadow-float rounded-capture"
+                src={url("assets/capturas/busqueda-lista.webp")}
+                width="612"
+                height="584"
+                alt="Conversaciones que mencionan «horario», cada una con la frase donde aparece"
+                loading="lazy" decoding="async"
+              />
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 

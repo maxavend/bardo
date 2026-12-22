@@ -173,7 +173,7 @@ What is said becomes lines of text. The brand is a P written in five lines, one 
 - **Section rhythm:** 96px vertical padding per section on desktop, 64px below `lg`; a heading block sits 48px above its content; heading to lead 20px; footer starts 128px (96px below `lg`) after the last section.
 - **Hero:** fills the first viewport (`100dvh` minus the nav) on desktop, with waveform and transcript beside the heading. On phones its columns stack inside the same 20px shell gutter.
 - **Ledgers:** facts, models, steps, versions and privacy terms are lists ruled by a top border on the list and a bottom border on each row, with a right-aligned tabular value where there is one. Three-up ledgers separate columns with vertical hairlines.
-- **Responsive captures:** mobile uses complete, proportionally resized WebP sources at max-width 40rem. Never use a source cropped through a sentence or control. Main images fill the inner shell width; maintain its 20px phone gutter. The participants sheet uses 92% and the search stack 84% (max 320px), both centred.
+- **Responsive captures:** mobile uses complete, proportionally resized WebP sources at max-width 40rem. Never use a source cropped through a sentence or control. Main images fill the inner shell width; maintain its 20px phone gutter. The participants sheet (max 517px) and the search stack (max 320px) show at their real size, centred in their panels.
 - **Hit targets:** nav and footer links are at least 44px / 40px tall.
 
 ## Elevation & Depth
@@ -225,7 +225,7 @@ An opaque ink pill, sticky, 56px tall, capped at 60rem, with a hairline border. 
 
 ### Page structure (home)
 1. **Escribe**: yellow hero, then live transcription and reading on ink.
-2. **Vuelve a cualquier conversación**: one composition of player, participants and search.
+2. **Vuelve a cualquier conversación**: the player at full width with its text under it; below, two 28px panels on ground-3, each with its text and its picture (participants, search). Captures never overlap: they share one dark and blur together.
 3. **Nada sale de tu Mac**: yellow, three facts.
 4. **También en Windows**: text and download on the left, the reading pane on the right.
 5. Close: vertical logo, one line, the download.
@@ -242,7 +242,7 @@ The hero waveform and conversation are the authored motion; both stop off screen
 - **Don't** crop captures through sentences or buttons.
 
 ### Phone composition refinements
-Keep all app captures inside the shell padding and preserve their natural aspect ratio. At widths below 40rem, every app capture uses the same 4px radius so corners remain consistent without hiding toolbar controls. Use 24px vertical padding for regular sections (48px between adjacent content blocks), 24px between text and image, and 32px before feature lists. The yellow privacy chapter keeps 48px inner padding. Do not make every screenshot the same width: secondary sheets and search retain the smaller, centred proportions above.
+Keep all app captures inside the shell padding and preserve their natural aspect ratio. At widths below 40rem, every app capture uses the same 4px radius so corners remain consistent without hiding toolbar controls. Use 24px vertical padding for regular sections (48px between adjacent content blocks), 24px between text and image, and 32px before feature lists. The yellow privacy chapter keeps 48px inner padding. Do not make every screenshot the same width: secondary sheets and search sit inside their panels, up to the real sizes above.
 
 On phones, do not reserve classic scrollbar tracks: `scrollbar-width: none` and the WebKit scrollbar fallback let section backgrounds span the full viewport. Keep the internal 20px shell padding on both sides of text and captures. Vertical scrolling remains native. Phone navigation now uses the normal shell gutter, the horizontal logo at 34px and an icon-only native navigation disclosure; do not squeeze the desktop link row onto a phone. Use the Apple-style square-and-up-arrow share icon.
 
