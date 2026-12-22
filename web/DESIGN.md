@@ -252,7 +252,7 @@ Below 40rem, navigation keeps a 44px brand target and a 44px icon-only summary l
 
 The phone hero uses 32px top / 24px bottom padding, 20px between the heading, lead and CTA, and 24px before the demo. The lead is 16px with relaxed line height; the heading scales from 38 to 44px. The waveform is 112px tall and the transcript viewport 144px so the demonstration supports the first screen without dominating it.
 
-The live-transcription picture is `03-movil.webp`, a complete run of lines cropped from the real capture; it serves phones and desktop.
+The live-transcription picture is the real window, cut below the last complete line (`03-transcribiendo-en-vivo.webp`); phones get its transcript pane (`transcripcion-en-vivo-panel-960.webp`).
 
 
 ### Navigation disclosure motion
