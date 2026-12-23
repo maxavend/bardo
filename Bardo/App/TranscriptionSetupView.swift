@@ -19,7 +19,7 @@ enum TranscriptionSetupCopy {
         switch stage {
         case .checking, .listening, .settling, .meetingVoices, .welcomingVoices, .namingVoices:
             return "Preparando la transcripción"
-        case .ready: return "Bardo está listo"
+        case .ready: return "Parlans está listo"
         case .paused: return "Descarga en pausa"
         case .failed: return "No se pudo completar la descarga"
         }
@@ -28,7 +28,7 @@ enum TranscriptionSetupCopy {
     static func detail(for stage: Stage) -> String {
         switch stage {
         case .checking, .listening, .settling, .meetingVoices, .welcomingVoices, .namingVoices:
-            return "Solo ocurre una vez. Después, Bardo transcribe sin conexión."
+            return "Solo ocurre una vez. Después, Parlans transcribe sin conexión."
         case .ready: return "Ya puedes transcribir sin conexión."
         case .paused: return "Lo descargado se guarda. Reanuda cuando quieras."
         case .failed: return "Comprueba tu conexión a internet e inténtalo de nuevo."
@@ -52,7 +52,7 @@ enum TranscriptionSetupCopy {
     static let resumeButton = "Reanudar"
     static let resetButton = "Empezar la descarga desde cero"
     static let cancelButton = "Pausar"
-    static let useMeanwhileButton = "Usar Bardo mientras tanto"
+    static let useMeanwhileButton = "Usar Parlans mientras tanto"
     static let skipButton = "Continuar sin transcribir"
 
     static var allVisibleCopy: [String] {
@@ -211,7 +211,7 @@ struct TranscriptionSetupView: View {
     private var failureReason: String? {
         guard case .failed(let message) = state, !message.isEmpty else { return nil }
         let alreadySaid = [
-            String(localized: "Bardo could not connect to the internet. Check your connection and try again.")
+            String(localized: "Parlans could not connect to the internet. Check your connection and try again.")
         ]
         return alreadySaid.contains(message) ? nil : message
     }

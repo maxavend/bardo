@@ -20,8 +20,8 @@ final class LocalizationTableTests: XCTestCase {
 
     func testUserFacingErrorsResolveInSpanish() throws {
         let spanish = try table("es")
-        XCTAssertEqual(spanish["Another Bardo recording is already active."], "Ya hay otra grabación de Bardo en curso.")
-        XCTAssertEqual(spanish["Bardo could not recover %@: %@"], "Bardo no pudo recuperar %@: %@")
+        XCTAssertEqual(spanish["Another Parlans recording is already active."], "Ya hay otra grabación de Parlans en curso.")
+        XCTAssertEqual(spanish["Parlans could not recover %@: %@"], "Parlans no pudo recuperar %@: %@")
         XCTAssertNotNil(spanish["The %@ track skipped %lld short audio buffers while the Mac was busy."])
     }
 

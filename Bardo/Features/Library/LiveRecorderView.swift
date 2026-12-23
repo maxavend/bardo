@@ -233,7 +233,7 @@ struct LiveRecorderButtonStyle: ButtonStyle {
                     .liveRecorderGlass(tint: BardoColor.stopRecording, fallback: BardoColor.stopRecording)
             case .resume:
                 label
-                    .foregroundStyle(.red)
+                    .foregroundStyle(BardoColor.resumeRecording)
                     .liveRecorderGlass(tint: .red.opacity(0.22), fallback: Color.red.opacity(0.16))
             case .finish:
                 label

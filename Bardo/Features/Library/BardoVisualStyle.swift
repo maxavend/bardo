@@ -29,8 +29,49 @@ enum BardoLayout {
 }
 
 enum BardoColor {
+    /// The brand yellow, always a fill with `onBrand` on top. It reaches only 1.5:1 on
+    /// white, so icons and thin bars on a light background use `accent`.
+    static let brand = Color(red: 1, green: 201 / 255, blue: 40 / 255)
+    /// Text and icons on `brand`: 11.3:1.
+    static let onBrand = Color(red: 29 / 255, green: 26 / 255, blue: 20 / 255)
+    /// Icons, sliders, switches and progress: ink on light, yellow on dark.
+    static let accent = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 1, green: 201 / 255, blue: 40 / 255, alpha: 1)
+            : NSColor(srgbRed: 29 / 255, green: 26 / 255, blue: 20 / 255, alpha: 1)
+    })
+    /// Something to review. The system orange stays near 2:1 on white.
+    static let attention = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? .systemOrange
+            : NSColor(srgbRed: 0.62, green: 0.29, blue: 0, alpha: 1)
+    })
     /// Stop recording: deeper than the system red so its white label reaches 6:1.
     static let stopRecording = Color(red: 0.76, green: 0.11, blue: 0.13)
+    /// Red text on a soft red capsule: the system red stays under 4.5:1 there.
+    static let resumeRecording = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 1, green: 0.56, blue: 0.53, alpha: 1)
+            : NSColor(srgbRed: 0.65, green: 0.07, blue: 0.09, alpha: 1)
+    })
+}
+
+/// Black or white, whichever reads better on `fill`: always at least 4.5:1.
+private struct BardoReadableContent: ViewModifier {
+    let fill: Color
+    @Environment(\.self) private var environment
+
+    func body(content: Content) -> some View {
+        let color = fill.resolve(in: environment)
+        let luminance = 0.2126 * color.linearRed + 0.7152 * color.linearGreen + 0.0722 * color.linearBlue
+        content.foregroundStyle(luminance > 0.179 ? Color.black : Color.white)
+    }
+}
+
+extension View {
+    func bardoReadable(on fill: Color) -> some View {
+        modifier(BardoReadableContent(fill: fill))
+    }
 }
 
 enum BardoSpacing {

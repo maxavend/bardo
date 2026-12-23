@@ -1,49 +1,48 @@
 {
-  "fill" : {
-    "automatic-gradient" : "srgb:0.97647,0.96471,0.99216,1.00000"
+  "fill": {
+    "solid": "srgb:1.00000,0.78824,0.15686,1.00000"
   },
-  "fill-specializations" : [
+  "fill-specializations": [
     {
-      "appearance" : "dark",
-      "value" : {
-        "automatic-gradient" : "srgb:0.17647,0.11373,0.26275,1.00000"
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.11373,0.10196,0.07843,1.00000"
       }
     }
   ],
-  "groups" : [
+  "groups": [
     {
-      "name" : "Boina",
-      "layers" : [
+      "name": "Renglones",
+      "layers": [
         {
-          "name" : "Boina",
-          "image-name" : "boina.png",
-          "glass" : false
+          "name": "Renglones",
+          "image-name": "renglones.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "srgb:1.00000,0.78824,0.15686,1.00000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
         }
       ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
       },
-      "specular" : false
-    },
-    {
-      "name" : "Cara",
-      "layers" : [
-        {
-          "name" : "Cara",
-          "image-name" : "cara.png",
-          "glass" : false
-        }
-      ],
-      "shadow" : {
-        "kind" : "neutral",
-        "opacity" : 0.5
-      },
-      "specular" : false
+      "specular": false
     }
   ],
-  "supported-platforms" : {
-    "squares" : [
+  "supported-platforms": {
+    "squares": [
       "macOS"
     ]
   }

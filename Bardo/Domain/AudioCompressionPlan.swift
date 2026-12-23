@@ -29,6 +29,16 @@ struct AudioCompressionMix {
 struct AudioCompressionPlan: Equatable, Sendable {
     /// A track is replaced only when its estimate is below this share of its size.
     static let worthwhileShare = 0.8
+    /// The least a replacement must save. AVAudioFile leaves up to about 25 KB of empty
+    /// space in every M4A, more than the audio of a short clip: without this floor,
+    /// dropping that space alone would pass for a saving and re-encode audio that is
+    /// already lighter than the chosen quality.
+    static let worthwhileBytes: Int64 = 32_768
+
+    /// Whether replacing `before` bytes with `after` is worth re-encoding lossy audio.
+    static func isWorthwhile(replacing before: Int64, with after: Int64) -> Bool {
+        Double(after) < Double(before) * worthwhileShare && before - after >= worthwhileBytes
+    }
 
     /// Bytes the audio takes now.
     let currentBytes: Int64
@@ -64,7 +74,7 @@ struct AudioCompressionPlan: Equatable, Sendable {
                     || mix.existing.flatMap { audioBytes[$0.id] } != nil
                 copy += after
                 current += before
-                if hasSources, Double(after) < Double(before) * Self.worthwhileShare {
+                if hasSources, Self.isWorthwhile(replacing: before, with: after) {
                     estimated += after
                     shrinking.insert(recording.id)
                 } else {
@@ -77,7 +87,7 @@ struct AudioCompressionPlan: Equatable, Sendable {
                 copy += compressed
                 guard let size = audioBytes[asset.id] else { continue }
                 current += size
-                if Double(compressed) < Double(size) * Self.worthwhileShare {
+                if Self.isWorthwhile(replacing: size, with: compressed) {
                     estimated += compressed
                     shrinking.insert(recording.id)
                 } else {

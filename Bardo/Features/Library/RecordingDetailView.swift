@@ -472,7 +472,7 @@ struct RecordingDetailView: View {
     private func revealInFinder() {
         Task {
             guard let location = try? await model.managedLocation(for: recording.id) else {
-                model.reportRecordingActionError(String(localized: "Bardo could not locate the managed recording folder."))
+                model.reportRecordingActionError(String(localized: "Parlans could not locate the managed recording folder."))
                 return
             }
             let target = FileManager.default.fileExists(atPath: location.path)

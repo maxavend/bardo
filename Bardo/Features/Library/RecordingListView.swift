@@ -203,19 +203,21 @@ struct RecordingListView: View {
                 ContentUnavailableView {
                     Label("Tu biblioteca está vacía", systemImage: "waveform")
                 } description: {
-                    Text("Graba una reunión o importa un audio. Bardo lo transcribe de forma privada en este Mac.")
+                    Text("Graba una reunión o importa un audio. Parlans lo transcribe de forma privada en este Mac.")
                 } actions: {
                     Button("Nueva grabación…", action: onNewRecording)
-                        .buttonStyle(.borderedProminent)
+                        .bardoPrimaryAction()
                     Button("Importar audio…", action: onImport)
+                        .bardoSecondaryAction()
                 }
             case .recorded:
                 ContentUnavailableView {
                     Label("No hay grabaciones", systemImage: "mic")
                 } description: {
-                    Text("Las reuniones y notas de voz que grabes en Bardo aparecerán aquí.")
+                    Text("Las reuniones y notas de voz que grabes en Parlans aparecerán aquí.")
                 } actions: {
                     Button("Nueva grabación…", action: onNewRecording)
+                        .bardoSecondaryAction()
                 }
             case .imported:
                 ContentUnavailableView {
@@ -224,6 +226,7 @@ struct RecordingListView: View {
                     Text("Arrastra un archivo de audio a esta ventana o impórtalo desde el menú Archivo.")
                 } actions: {
                     Button("Importar audio…", action: onImport)
+                        .bardoSecondaryAction()
                 }
             case .favorites:
                 ContentUnavailableView(
@@ -310,7 +313,7 @@ struct RecordingListView: View {
             var locations: [URL] = []
             for recording in recordings {
                 guard let location = try? await model.managedLocation(for: recording.id) else {
-                    model.reportRecordingActionError(String(localized: "Bardo could not locate the managed recording folder."))
+                    model.reportRecordingActionError(String(localized: "Parlans could not locate the managed recording folder."))
                     return
                 }
                 locations.append(location)
@@ -371,14 +374,25 @@ struct RecordingListRow: View {
                     .layoutPriority(1)
             }
 
-            HStack(spacing: 6) {
-                Text(detail)
-                    .lineLimit(1)
+            // Duration, source and status share a line when they fit whole; otherwise
+            // the status moves below, so the source is never cut short.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    Text(detail)
+                        .fixedSize()
 
-                Spacer(minLength: 8)
+                    Spacer(minLength: 8)
 
-                statusView
-                    .layoutPriority(1)
+                    statusView
+                        .fixedSize()
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(detail)
+                        .lineLimit(2)
+
+                    statusView
+                }
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
@@ -415,7 +429,7 @@ struct RecordingListRow: View {
         case .attention(let text):
             Label(text, systemImage: "exclamationmark.triangle.fill")
                 .labelStyle(.titleAndIcon)
-                .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.orange))
+                .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(BardoColor.attention))
         }
     }
 }

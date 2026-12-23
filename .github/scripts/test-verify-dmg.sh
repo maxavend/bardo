@@ -19,13 +19,13 @@ STATUS=$?
 set -e
 
 if [ "$STATUS" -eq 0 ]; then
-    echo "The DMG verifier accepted an image without Bardo.app." >&2
+    echo "The DMG verifier accepted an image without Parlans.app." >&2
     cat "$TEST_ROOT/invalid.log" >&2
     exit 1
 fi
 
-if ! grep -Fq 'Bardo.app' "$TEST_ROOT/invalid.log"; then
-    echo "The invalid-image fixture could not reach the Bardo.app assertion." >&2
+if ! grep -Fq 'Parlans.app' "$TEST_ROOT/invalid.log"; then
+    echo "The invalid-image fixture could not reach the Parlans.app assertion." >&2
     cat "$TEST_ROOT/invalid.log" >&2
     exit 1
 fi

@@ -320,7 +320,7 @@ final class LibraryViewModel: ObservableObject {
             let before = LibraryStorage.fileSize(source)
             if folder == nil {
                 let estimated = AudioCompressionPlan.compressedBytes(of: asset, encoding: encoding)
-                guard let before, Double(estimated) < Double(before) * AudioCompressionPlan.worthwhileShare else {
+                guard let before, AudioCompressionPlan.isWorthwhile(replacing: before, with: estimated) else {
                     continue
                 }
             }
@@ -362,7 +362,7 @@ final class LibraryViewModel: ObservableObject {
             // Re-encoding lossy audio costs quality: only worth it for a real saving,
             // the same rule the estimate shown before compressing follows.
             guard let before = track.originalBytes,
-                  Double(after) < Double(before) * AudioCompressionPlan.worthwhileShare else { continue }
+                  AudioCompressionPlan.isWorthwhile(replacing: before, with: after) else { continue }
             let metadata = try AudioMetadataReader().read(from: destination, verifySamples: true)
             guard metadata.channelCount == UInt32(encoding.channels.rawValue) else {
                 throw AudioTranscodingError.couldNotConvert
@@ -414,7 +414,7 @@ final class LibraryViewModel: ObservableObject {
                 }
             }
             let estimate = AudioCompressionPlan.compressedBytes(duration: mix.duration, encoding: encoding)
-            guard Double(estimate) < Double(before) * AudioCompressionPlan.worthwhileShare else { return (0, nil) }
+            guard AudioCompressionPlan.isWorthwhile(replacing: before, with: estimate) else { return (0, nil) }
         }
 
         let input = try await compressionInput(for: recording, mix: mix, store: store)
@@ -437,7 +437,7 @@ final class LibraryViewModel: ObservableObject {
         if let folder {
             return (after, try publishCompressionCopy(workDirectory, recording: recording, encoding: encoding, to: folder))
         }
-        guard Double(after) < Double(before) * AudioCompressionPlan.worthwhileShare else { return (0, nil) }
+        guard AudioCompressionPlan.isWorthwhile(replacing: before, with: after) else { return (0, nil) }
 
         let asset = AudioAsset(
             originalFileName: output.lastPathComponent, fileExtension: fileExtension,
@@ -712,7 +712,7 @@ final class LibraryViewModel: ObservableObject {
             let location = try await managedLocation(for: recordingID)
             NSPasteboard.general.clearContents()
             guard NSPasteboard.general.setString(location.path, forType: .string) else {
-                recordingActionErrorMessage = String(localized: "Bardo could not copy the managed location to the clipboard.")
+                recordingActionErrorMessage = String(localized: "Parlans could not copy the managed location to the clipboard.")
                 recordingActionFeedback = nil
                 return
             }
@@ -912,7 +912,7 @@ final class LibraryViewModel: ObservableObject {
     /// Why transcription cannot start for this recording right now, if anything.
     func transcriptionBlocker(for recordingID: Recording.ID) -> String? {
         if isTranscribing, transcriptionRecordingID != recordingID {
-            return String(localized: "Bardo is transcribing another conversation. You can transcribe this one when it finishes.")
+            return String(localized: "Parlans is transcribing another conversation. You can transcribe this one when it finishes.")
         }
         if isDiarizing {
             return String(localized: "Wait for speaker identification to finish.")
@@ -1283,7 +1283,7 @@ final class LibraryViewModel: ObservableObject {
             return false
         }
         if isSavingTranscriptEdit {
-            transcriptEditErrorMessage = String(localized: "Bardo is still saving your previous change.")
+            transcriptEditErrorMessage = String(localized: "Parlans is still saving your previous change.")
             return false
         }
         return true

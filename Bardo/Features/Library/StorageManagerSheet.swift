@@ -118,14 +118,14 @@ struct StorageManagerSheet: View {
     }
 
     private func summary(_ report: LibraryStorageReport) -> String {
-        let used = "Bardo usa \(LibraryStorage.format(report.totalBytes))"
+        let used = "Parlans usa \(LibraryStorage.format(report.totalBytes))"
         guard let available = report.availableBytes else { return used }
         return "\(used) · \(LibraryStorage.format(available)) disponibles en este Mac"
     }
 
     private func segments(_ report: LibraryStorageReport) -> [StorageUsageBar.Segment] {
         [
-            .init(title: "Audio", bytes: report.audioBytes, color: .accentColor),
+            .init(title: "Audio", bytes: report.audioBytes, color: BardoColor.brand),
             .init(title: "Transcripciones y notas", bytes: report.otherLibraryBytes, color: .orange),
             .init(title: "Recursos para transcribir", bytes: report.modelsBytes, color: .gray)
         ]
@@ -164,7 +164,7 @@ struct StorageManagerSheet: View {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: "rectangle.compress.vertical")
                     .font(.title2)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(BardoColor.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Comprime el audio más pesado")
@@ -178,6 +178,7 @@ struct StorageManagerSheet: View {
                 }
                 Spacer(minLength: 12)
                 Button("Comprimir…") { compress(Set(recommendation.ids)) }
+                    .bardoSecondaryAction()
                     .disabled(model.compressionRun?.isRunning == true)
             }
         }
@@ -202,6 +203,7 @@ struct StorageManagerSheet: View {
             Button("Mover a la Papelera…") { trashCandidates = selection }
                 .disabled(selection.isEmpty)
         }
+        .bardoSecondaryAction()
     }
 
     private var table: some View {
@@ -314,6 +316,7 @@ struct StorageManagerSheet: View {
                     showsTrackDetails = false
                     compress([recording.id])
                 }
+                .bardoSecondaryAction()
                 .disabled(model.isProcessing(recording.id) || model.compressionRun?.isRunning == true)
             }
         }

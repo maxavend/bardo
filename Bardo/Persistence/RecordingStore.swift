@@ -551,7 +551,7 @@ actor RecordingStore {
             throw RecordingStoreError.fileSystem(
                 operation: "move library item to Trash",
                 entry: issue.entryName,
-                description: "This item cannot be moved to the Trash from Bardo."
+                description: "This item cannot be moved to the Trash from Parlans."
             )
         }
         do {

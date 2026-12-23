@@ -150,13 +150,15 @@ private struct LiveRecorderMoreMenu: View {
                 Text("Renombrar la grabación")
                     .font(.headline)
                 TextField("Nombre", text: $newTitle)
-                    .textFieldStyle(.roundedBorder)
+                    .bardoField()
                     .onSubmit(rename)
                 HStack {
                     Spacer()
                     Button("Cancelar", role: .cancel) { isRenaming = false }
+                        .bardoSecondaryAction()
                         .keyboardShortcut(.cancelAction)
                     Button("Renombrar", action: rename)
+                        .bardoPrimaryAction()
                         .keyboardShortcut(.defaultAction)
                 }
             }

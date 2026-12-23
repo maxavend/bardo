@@ -67,13 +67,13 @@ struct RecordingSetupSheet: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("Nueva grabación")
                     .font(.title2.weight(.semibold))
-                Text("Elige qué quieres capturar. Podrás seguir usando Bardo mientras procesa la conversación.")
+                Text("Elige qué quieres capturar. Podrás seguir usando Parlans mientras procesa la conversación.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
 
             TextField("Nombre de la conversación", text: $title, prompt: Text("Nombre de la conversación (opcional)"))
-                .textFieldStyle(.roundedBorder)
+                .bardoField()
                 .focused($isTitleFocused)
 
             VStack(alignment: .leading, spacing: 10) {
@@ -125,10 +125,11 @@ struct RecordingSetupSheet: View {
                                 defaultDevice: devices.defaultOutput,
                                 rememberedName: preferences.outputDeviceName
                             )
-                            .help("Bardo graba todo lo que suena en el Mac. Elige la salida con la que escuchas la llamada.")
+                            .help("Parlans graba todo lo que suena en el Mac. Elige la salida con la que escuchas la llamada.")
                         }
                     }
                 }
+                .controlSize(.large)
 
                 if let handsFreeRisk, let input = effectiveInput {
                     Label {
@@ -150,14 +151,14 @@ struct RecordingSetupSheet: View {
                     switch microphone.permissionState {
                     case .denied:
                         HStack {
-                            Label("Bardo necesita acceso al micrófono para esta grabación.", systemImage: "mic.slash")
+                            Label("Parlans necesita acceso al micrófono para esta grabación.", systemImage: "mic.slash")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
                             Button("Abrir Ajustes del Sistema") {
                                 _ = microphone.openMicrophoneSystemSettings()
                             }
-                            .controlSize(.small)
+                            .bardoSecondaryAction()
                         }
                     case .restricted:
                         Label("macOS no permite usar el micrófono en este momento.", systemImage: "exclamationmark.triangle")
@@ -184,6 +185,7 @@ struct RecordingSetupSheet: View {
                 Button("Cancelar") {
                     dismiss()
                 }
+                .bardoSecondaryAction()
                 .keyboardShortcut(.cancelAction)
 
                 Spacer()
@@ -193,10 +195,11 @@ struct RecordingSetupSheet: View {
                     onStart(mode, trimmed.isEmpty ? nil : trimmed)
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent)
+                .bardoPrimaryAction()
                 .keyboardShortcut(.defaultAction)
                 .disabled(mode != .systemAudio && microphone.permissionState == .restricted)
             }
+            .controlSize(.large)
         }
         .padding(24)
         .frame(width: 560)
@@ -292,7 +295,7 @@ struct BardoInputLevelView: View {
                 .fill(.quaternary)
                 .overlay(alignment: .leading) {
                     Capsule()
-                        .fill(Color.accentColor)
+                        .fill(BardoColor.accent)
                         .frame(width: max(3, proxy.size.width * min(1, max(0, level))))
                 }
         }

@@ -105,7 +105,7 @@ final class TranscriptUXTests: XCTestCase {
         XCTAssertEqual(TranscriptionSetupCopy.title(for: .listening), "Preparando la transcripción")
         XCTAssertEqual(
             TranscriptionSetupCopy.detail(for: .listening),
-            "Solo ocurre una vez. Después, Bardo transcribe sin conexión."
+            "Solo ocurre una vez. Después, Parlans transcribe sin conexión."
         )
         XCTAssertEqual(TranscriptionSetupCopy.cancelButton, "Pausar")
     }

@@ -149,7 +149,7 @@ final class CoreAudioTapCaptureBackend: SystemAudioCapturing, @unchecked Sendabl
         // A tap without permission delivers silence rather than an error, so a track of
         // pure digital silence is the only sign that macOS did not let Bardo listen.
         if var systemTrack = result.systemTrack, !silence.heardSound {
-            systemTrack.warning = systemTrack.warning ?? String(localized: "Bardo did not hear any Mac audio. If something was playing, allow Bardo in System Settings › Privacy & Security › Screen & System Audio Recording.")
+            systemTrack.warning = systemTrack.warning ?? String(localized: "Parlans did not hear any Mac audio. If something was playing, allow Parlans in System Settings › Privacy & Security › Screen & System Audio Recording.")
             result = SystemAudioCaptureResult(
                 systemTrack: systemTrack,
                 microphoneTrack: result.microphoneTrack,
@@ -231,7 +231,7 @@ private final class SystemAudioTap: @unchecked Sendable {
 
         let description = CATapDescription(stereoGlobalTapButExcludeProcesses: Self.currentProcessObjects())
         description.uuid = UUID()
-        description.name = "Bardo"
+        description.name = "Parlans"
         description.isPrivate = true
         description.muteBehavior = .unmuted
         try Self.check(AudioHardwareCreateProcessTap(description, &tapID), "create the system audio tap")
@@ -245,7 +245,7 @@ private final class SystemAudioTap: @unchecked Sendable {
             }
             let outputUID = try Self.deviceUID(of: outputDevice)
             let aggregate: [String: Any] = [
-                kAudioAggregateDeviceNameKey: "Bardo System Audio",
+                kAudioAggregateDeviceNameKey: "Parlans System Audio",
                 kAudioAggregateDeviceUIDKey: UUID().uuidString,
                 kAudioAggregateDeviceMainSubDeviceKey: outputUID as String,
                 kAudioAggregateDeviceIsPrivateKey: true,
@@ -394,6 +394,6 @@ private struct SystemAudioTapError: LocalizedError {
     let status: OSStatus
 
     var errorDescription: String? {
-        String(localized: "Bardo could not listen to the Mac's audio (Core Audio error \(status)).")
+        String(localized: "Parlans could not listen to the Mac's audio (Core Audio error \(status)).")
     }
 }

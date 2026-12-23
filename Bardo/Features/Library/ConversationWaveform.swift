@@ -44,7 +44,7 @@ enum ConversationWaveformStyle {
         samples: [VoiceSample],
         upperTint: Color = systemTint,
         lowerTint: Color = microphoneTint,
-        singleTint: Color = .accentColor,
+        singleTint: Color = BardoColor.accent,
         colors precomputed: [Color]? = nil,
         heardThrough playhead: CGFloat? = nil
     ) {
@@ -244,7 +244,7 @@ extension Recording {
     var waveformTint: Color {
         if sources == [.microphone] { return ConversationWaveformStyle.microphoneTint }
         if sources == [.systemAudio] { return ConversationWaveformStyle.systemTint }
-        return .accentColor
+        return BardoColor.accent
     }
 }
 

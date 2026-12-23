@@ -124,6 +124,7 @@ private struct NoteEditorLayout<Fields: View>: View {
                 .help(removeLabel)
                 Spacer()
                 Button("Listo", action: done)
+                    .bardoPrimaryAction()
                     .keyboardShortcut(.defaultAction)
             }
         }

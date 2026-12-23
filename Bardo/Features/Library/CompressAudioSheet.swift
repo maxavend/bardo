@@ -102,15 +102,12 @@ struct CompressAudioSheet: View {
                         Text("\(option.rawValue) kbps").tag(option)
                     }
                 }
-                LabeledContent("Canales") {
+                SegmentedRow("Canales") {
                     Picker("Canales", selection: $channels) {
                         ForEach(AudioCompressionEncoding.Channels.allCases, id: \.self) { option in
                             Text(option.title).tag(option)
                         }
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
                 }
                 if canMergeTracks {
                     Toggle("Unir en una sola pista", isOn: $mergeTracks)
@@ -168,6 +165,8 @@ struct CompressAudioSheet: View {
                         .labelStyle(.iconOnly)
                         .frame(width: 16)
                 }
+                .bardoSecondaryAction()
+                .controlSize(.large)
                 .disabled(preview.state != .ready)
                 .help(preview.isPlaying ? "Pausar" : "Reproducir")
 
@@ -175,7 +174,7 @@ struct CompressAudioSheet: View {
                     Text("Original").tag(CompressionPreviewPlayer.Version.original)
                     Text("Comprimido").tag(CompressionPreviewPlayer.Version.compressed)
                 }
-                .pickerStyle(.segmented)
+                .bardoSegmented()
                 .labelsHidden()
                 .fixedSize()
 
@@ -228,6 +227,8 @@ struct CompressAudioSheet: View {
                         Button("Mostrar en Finder") {
                             NSWorkspace.shared.activateFileViewerSelecting(run.copyURLs)
                         }
+                        .bardoSecondaryAction()
+                        .controlSize(.large)
                     }
                     Button("Listo") { dismiss() }
                         .bardoPrimaryAction()
@@ -238,6 +239,7 @@ struct CompressAudioSheet: View {
                 sizeSummary
                 Spacer()
                 Button("Cancelar", role: .cancel) { dismiss() }
+                    .bardoSecondaryAction()
                     .controlSize(.large)
                     .keyboardShortcut(.cancelAction)
                 Button(compressionButtonTitle, action: compress)
@@ -254,7 +256,7 @@ struct CompressAudioSheet: View {
     // MARK: Content
 
     private var formHeight: CGFloat {
-        (recordingIDs.count > 1 ? 520 : 475) + (canMergeTracks ? 48 : 0)
+        (recordingIDs.count > 1 ? 540 : 495) + (canMergeTracks ? 48 : 0)
     }
 
     private var recordings: [Recording] {

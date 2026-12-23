@@ -23,11 +23,11 @@ struct BardoApp: App {
     }()
 
     init() {
-        Self.logger.debug("Bardo application initialized")
+        Self.logger.debug("Parlans application initialized")
     }
 
     var body: some Scene {
-        Window("Bardo", id: Self.mainWindowID) {
+        Window("Parlans", id: Self.mainWindowID) {
             Group {
                 if Self.isHostingUnitTests {
                     Color.clear

@@ -199,7 +199,7 @@ final class TranscriptionSetupCoordinator: ObservableObject {
         while let nsError = current {
             if nsError.domain == NSURLErrorDomain {
                 return offlineCodes.contains(nsError.code)
-                    ? String(localized: "Bardo could not connect to the internet. Check your connection and try again.")
+                    ? String(localized: "Parlans could not connect to the internet. Check your connection and try again.")
                     : String(localized: "The download was interrupted. Try again in a moment.")
             }
             current = nsError.userInfo[NSUnderlyingErrorKey] as? NSError

@@ -59,6 +59,22 @@ final class AudioCompressionTests: XCTestCase {
         XCTAssertEqual(plan.estimatedBytes, plan.currentBytes)
     }
 
+    func testPlanDoesNotCountTheEmptySpaceOfAShortClipAsASaving() {
+        // Four seconds at 16 kbps: 8 KB of audio in a 33 KB M4A, the rest empty space.
+        // 48 kbps would fit in 24 KB, but only by re-encoding the audio at three times its rate.
+        let clip = asset(duration: 4)
+        let recording = Recording(title: "Voice note", duration: 4, sources: [.importedFile], audioAssets: [clip])
+
+        let plan = AudioCompressionPlan(
+            recordings: [recording],
+            audioBytes: [clip.id: 32_935],
+            encoding: .init(bitRate: .kbps48)
+        )
+
+        XCTAssertFalse(plan.savesSpace)
+        XCTAssertEqual(plan.estimatedBytes, plan.currentBytes)
+    }
+
     // MARK: Excerpt
 
     func testExcerptStartsAQuarterInAndAlwaysFits() {

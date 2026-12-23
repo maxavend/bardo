@@ -46,7 +46,7 @@ enum RecordingExporter {
             .replacingOccurrences(of: "/", with: "-")
             .replacingOccurrences(of: ":", with: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let base = cleaned.isEmpty ? "Bardo" : cleaned
+        let base = cleaned.isEmpty ? "Parlans" : cleaned
         guard let fileExtension = contentType.preferredFilenameExtension else { return base }
         return "\(base).\(fileExtension)"
     }

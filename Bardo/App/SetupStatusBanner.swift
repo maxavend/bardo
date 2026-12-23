@@ -32,7 +32,7 @@ struct SetupStatusBanner: View {
                 Spacer(minLength: 16)
 
                 actionButton
-                    .controlSize(.small)
+                    .bardoSecondaryAction()
             }
         }
         .frame(maxWidth: .infinity)
@@ -111,8 +111,8 @@ struct SetupStatusBanner: View {
                 : String(localized: "Getting everything ready on this Mac. You can record and import audio meanwhile.")
         case .installingSpeakers(let progress):
             return progress.stage == .downloading
-                ? String(localized: "Downloading · \(percentage(progress.fractionCompleted)). You can keep using Bardo.")
-                : String(localized: "Getting everything ready on this Mac. You can keep using Bardo.")
+                ? String(localized: "Downloading · \(percentage(progress.fractionCompleted)). You can keep using Parlans.")
+                : String(localized: "Getting everything ready on this Mac. You can keep using Parlans.")
         case .cancelled:
             return String(localized: "What was downloaded is kept. Continue when you are online.")
         case .failed(let message):

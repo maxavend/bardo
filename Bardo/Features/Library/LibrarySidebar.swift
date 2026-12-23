@@ -13,6 +13,7 @@ struct LibrarySidebar: View {
                 ForEach(BardoLibrarySection.allCases) { section in
                     Label(section.title, systemImage: section.symbol)
                         .badge(count(for: section))
+                        .listItemTint(BardoColor.accent)
                         .tag(section)
                 }
             }
@@ -41,7 +42,7 @@ struct LibrarySidebar: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help("Ver los archivos de la biblioteca que Bardo no puede mostrar")
+                    .help("Ver los archivos de la biblioteca que Parlans no puede mostrar")
                     .selectionDisabled()
                 }
             }

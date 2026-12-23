@@ -33,9 +33,35 @@ extension View {
         if #available(macOS 26.0, *) {
             buttonStyle(.glassProminent)
                 .buttonBorderShape(.capsule)
+                .bardoBrandFill()
         } else {
             buttonStyle(.borderedProminent)
+                .bardoBrandFill()
         }
+    }
+
+    /// A choice between a few options, in the same shape and height as the buttons.
+    @ViewBuilder
+    func bardoSegmented() -> some View {
+        if #available(macOS 26.0, *) {
+            pickerStyle(.segmented)
+                .controlSize(.large)
+                .tint(BardoColor.brand)
+        } else {
+            pickerStyle(.segmented)
+                .tint(BardoColor.brand)
+        }
+    }
+
+    /// A single-line field, as tall as the buttons beside it.
+    func bardoField() -> some View {
+        textFieldStyle(.roundedBorder)
+            .controlSize(.large)
+    }
+
+    /// Fills a prominent button with the brand yellow and gives its label a readable colour.
+    func bardoBrandFill() -> some View {
+        modifier(BardoBrandFill())
     }
 
     /// A screen's other actions, in clear Liquid Glass beside the main one.
@@ -123,4 +149,42 @@ extension View {
     // .searchable(..., placement: .toolbar) or bridge to NSSearchToolbarItem
     // when explicit collapsed/expanded AppKit behavior is required.
 
+}
+
+/// The system draws a prominent button's label in white, unreadable on yellow. It also
+/// drops the fill when the button is disabled or its window is in the background, where
+/// the dark label would be lost in dark mode, so those states keep the system's label.
+private struct BardoBrandFill: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.appearsActive) private var appearsActive
+
+    func body(content: Content) -> some View {
+        content
+            .tint(BardoColor.brand)
+            .foregroundStyle(isEnabled && appearsActive ? AnyShapeStyle(BardoColor.onBrand) : AnyShapeStyle(.primary))
+    }
+}
+
+/// A form row with a segmented choice. A labelled picker lines its title up with the first
+/// line of the row, off centre beside the taller control.
+struct SegmentedRow<Choice: View>: View {
+    private let title: LocalizedStringKey
+    private let choice: Choice
+
+    init(_ title: LocalizedStringKey, @ViewBuilder choice: () -> Choice) {
+        self.title = title
+        self.choice = choice()
+    }
+
+    var body: some View {
+        HStack {
+            Text(title)
+                .accessibilityHidden(true)
+            Spacer(minLength: 12)
+            choice
+                .bardoSegmented()
+                .labelsHidden()
+                .fixedSize()
+        }
+    }
 }

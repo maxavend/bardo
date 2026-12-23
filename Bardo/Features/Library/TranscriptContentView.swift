@@ -370,7 +370,7 @@ struct TranscriptContentView: View {
                             ? "Esta conversación no tiene un audio que se pueda transcribir."
                             : recording.processingState == .failed
                                 ? "La última transcripción no terminó. El audio está a salvo y puedes intentarlo de nuevo."
-                                : "Bardo la transcribe de forma privada en este Mac para que puedas leerla, buscar dentro de ella e identificar a los hablantes.")
+                                : "Parlans la transcribe de forma privada en este Mac para que puedas leerla, buscar dentro de ella e identificar a los hablantes.")
                 )
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -400,10 +400,12 @@ struct TranscriptContentView: View {
             if #available(macOS 26.0, *) {
                 button
                     .buttonStyle(.glassProminent)
+                    .bardoBrandFill()
                     .controlSize(.extraLarge)
             } else {
                 button
                     .buttonStyle(.borderedProminent)
+                    .bardoBrandFill()
                     .controlSize(.large)
             }
         }
@@ -601,11 +603,11 @@ private struct ParticipantAvatars: View {
                         if let initial = speaker.name?.nonEmptyTrimmed?.first {
                             Text(String(initial).uppercased())
                                 .font(.system(size: 9, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
+                                .bardoReadable(on: SpeakerPalette.color(for: speaker.id, in: transcript))
                         } else {
                             Image(systemName: "person.fill")
                                 .font(.system(size: 8, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.9))
+                                .bardoReadable(on: SpeakerPalette.color(for: speaker.id, in: transcript))
                         }
                     }
                     .overlay(Circle().stroke(.background, lineWidth: 1.5))
@@ -907,7 +909,7 @@ private struct SpeakerIdentificationProgressView: View {
                     } icon: {
                         Image(systemName: "person.2.wave.2")
                             .symbolRenderingMode(.hierarchical)
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(BardoColor.accent)
                     }
 
                     Spacer(minLength: 12)

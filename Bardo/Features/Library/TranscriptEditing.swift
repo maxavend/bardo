@@ -20,7 +20,7 @@ enum TranscriptReplacementAction: String, Identifiable {
         case .retranscribe:
             "La nueva transcripción reemplazará las correcciones de texto y los nombres de hablantes que hayas hecho manualmente."
         case .rediarize:
-            "Bardo volverá a distinguir las voces desde cero. Se conservarán tus correcciones de texto, pero tendrás que revisar los nombres de los hablantes."
+            "Parlans volverá a distinguir las voces desde cero. Se conservarán tus correcciones de texto, pero tendrás que revisar los nombres de los hablantes."
         }
     }
 
@@ -95,7 +95,7 @@ struct TranscriptEditorSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(state.title)
-                    .font(.title3.weight(.semibold))
+                    .font(.title2.weight(.semibold))
 
                 Text(state.prompt)
                     .font(.callout)
@@ -114,6 +114,7 @@ struct TranscriptEditorSheet: View {
                     } label: {
                         Label(String(localized: "Restore Original"), systemImage: "arrow.uturn.backward")
                     }
+                    .bardoSecondaryAction()
                 }
 
                 Spacer()
@@ -121,15 +122,17 @@ struct TranscriptEditorSheet: View {
                 Button(String(localized: "Cancel")) {
                     dismiss()
                 }
+                .bardoSecondaryAction()
                 .keyboardShortcut(.cancelAction)
 
                 Button(String(localized: "Save")) {
                     onSave(value)
                 }
-                .buttonStyle(.borderedProminent)
+                .bardoPrimaryAction()
                 .keyboardShortcut(.defaultAction)
                 .disabled(state.isMultiline && value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
+            .controlSize(.large)
         }
         .padding(24)
         .frame(minWidth: 520, minHeight: state.isMultiline ? 340 : 190)
@@ -279,7 +282,7 @@ struct SpeakerNamingSheet: View {
 
             TextField("Nombre", text: nameBinding(speaker.id), prompt: Text("Nombre"))
                 .labelsHidden()
-                .textFieldStyle(.roundedBorder)
+                .bardoField()
                 .frame(width: 150)
 
             mergeMenu(for: speaker, in: draft)
@@ -318,7 +321,7 @@ struct SpeakerNamingSheet: View {
         } label: {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(.white)
+                .bardoReadable(on: SpeakerPalette.color(for: speaker.id, in: transcript))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 30, height: 30)
                 .background(SpeakerPalette.color(for: speaker.id, in: transcript).gradient, in: .circle)

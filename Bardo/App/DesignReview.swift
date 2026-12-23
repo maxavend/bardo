@@ -50,7 +50,7 @@ enum DesignReview {
         case "downloading": return .installing(.init(stage: .downloading, fractionCompleted: 0.42))
         case "optimizing": return .installing(.init(stage: .optimizingForMac, fractionCompleted: 1))
         case "paused": return .cancelled
-        case "failed": return .failed(String(localized: "Bardo could not connect to the internet. Check your connection and try again."))
+        case "failed": return .failed(String(localized: "Parlans could not connect to the internet. Check your connection and try again."))
         default: return nil
         }
     }
