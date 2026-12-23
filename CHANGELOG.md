@@ -1,6 +1,25 @@
 # Changelog
 
-All notable changes to Bardo. Each version is also a [GitHub release](https://github.com/maxavend/bardo/releases) with its DMG and, from 1.2.0, its Windows installers.
+All notable changes to Parlans, called Bardo until 1.3.0. Each version is also a [GitHub release](https://github.com/maxavend/bardo/releases) with its DMG and, from 1.2.0 to 1.3.0, the Windows installers.
+
+## 1.4.0 — Unreleased
+
+For Mac. The Windows app keeps the name Bardo for now.
+
+### Mac
+
+- **Bardo is now Parlans.** The app has a new name, icon and colors. It installs next to Bardo and uses the same Library, so your conversations are there when you open it. Then move Bardo to the Trash. macOS may ask for the microphone and system audio permissions again.
+- **Clearer controls.** Main buttons are yellow with dark labels, and fields and segmented controls are larger.
+
+### Transcription
+
+- **Choose the language.** Ajustes › Transcripción › Idioma sets the language Whisper transcribes, for when it does not detect it well. The language shows as soon as the transcription starts.
+- **Local AI on this Mac.** Ajustes › Transcripción shows the memory and free space for the speech models, with a suggestion of which one to start with.
+
+### Library
+
+- **Where each conversation came from.** The list shows the source in full instead of cutting it short.
+- **Short clips stay as they are.** Compressing skips a recording unless it saves at least 32 KB.
 
 ## 1.3.0 — 2026-11-11
 

@@ -65,8 +65,8 @@ jobs:
 
       - name: Build and verify mounted Test DMG
         env:
-          DMG_PATH: Bardo-Phase7-Test.dmg
-          DMG_VOLUME_NAME: Bardo Test
+          DMG_PATH: Parlans-Test.dmg
+          DMG_VOLUME_NAME: Parlans Test
         run: |
           set -o pipefail
           .github/scripts/verify-dmg.sh 2>&1 | tee mounted-validation.log
@@ -75,10 +75,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Bardo-Phase7-Test-DMG-${{ github.run_id }}
+          name: Parlans-Test-DMG-${{ github.run_id }}
           path: |
-            Bardo-Phase7-Test.dmg
-            Bardo-Phase7-Test.dmg.sha256
+            Parlans-Test.dmg
+            Parlans-Test.dmg.sha256
             mounted-validation.log
             xcode-test.log
           if-no-files-found: warn
