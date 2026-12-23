@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build, package, mount and verify a Bardo release image. Set VERIFY_DMG_ONLY=1
+# Build, package, mount and verify a Parlans release image. Set VERIFY_DMG_ONLY=1
 # to validate an existing image without invoking XcodeGen or xcodebuild.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,9 +10,9 @@ cd "$REPO_ROOT"
 
 readonly DERIVED_DATA_PATH="${DERIVED_DATA_PATH:-.derived-data}"
 readonly APP_PATH="${APP_PATH:-$DERIVED_DATA_PATH/Build/Products/Release/Parlans.app}"
-readonly DMG_PATH="${DMG_PATH:-Bardo-Test.dmg}"
+readonly DMG_PATH="${DMG_PATH:-Parlans-Test.dmg}"
 readonly DMG_ROOT="${DMG_ROOT:-.dmg-root}"
-readonly DMG_VOLUME_NAME="${DMG_VOLUME_NAME:-Bardo}"
+readonly DMG_VOLUME_NAME="${DMG_VOLUME_NAME:-Parlans}"
 readonly VERIFY_DMG_ONLY="${VERIFY_DMG_ONLY:-0}"
 readonly COMMIT_SHA="${GITHUB_SHA:-$(git rev-parse HEAD)}"
 

@@ -1,10 +1,12 @@
-# Bardo
+# Parlans
 
-Bardo is a native macOS app for recording or importing conversations and turning them into readable, searchable transcripts on the Mac.
+Parlans is a native macOS app for recording or importing conversations and turning them into readable, searchable transcripts on the Mac.
+
+Parlans was called Bardo until 1.3.0. The repository, the Xcode target, the bundle identifier and the Library folder keep that name, so updating keeps your conversations. The [Windows app](windows/README.md) is still called Bardo.
 
 ## Product scope
 
-The current product experience focuses on transcription. Bardo can:
+The current product experience focuses on transcription. Parlans can:
 
 - record microphone audio;
 - capture system audio, optionally together with the microphone;
@@ -15,22 +17,26 @@ The current product experience focuses on transcription. Bardo can:
 - search conversations, transcript text, and participants;
 - play managed audio and jump from transcript timestamps to playback positions.
 
-Bardo does not include a generative meeting-minutes feature or a general-purpose LLM runtime.
+Parlans does not include a generative meeting-minutes feature or a general-purpose LLM runtime.
 
 ## Install
 
-Download `Bardo-<version>.dmg` from the [latest release](https://github.com/maxavend/bardo/releases/latest), open it and drag Bardo to Applications.
+Download `Parlans-<version>.dmg` from the [latest release](https://github.com/maxavend/bardo/releases/latest), open it and drag Parlans to Applications.
 
-- Bardo needs a Mac with Apple silicon and macOS 15 or later.
+- Parlans needs a Mac with Apple silicon and macOS 15 or later.
 - On first launch it downloads its speaker resources (about 11 MB) and, if you choose Whisper, its speech model (646 MB for Turbo, 3.1 GB for Large). Apple's recognition on macOS 26 needs no download. After that, transcription and speaker identification work offline.
-- Releases are signed ad hoc and are not notarized yet, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and choose **Open Anyway** next to the message about Bardo. Later launches open normally.
-- To check the download, compare `shasum -a 256 Bardo-<version>.dmg` with the `.sha256` file attached to the release.
+- Releases are signed ad hoc and are not notarized yet, so macOS blocks the first launch. Open **System Settings → Privacy & Security** and choose **Open Anyway** next to the message about Parlans. Later launches open normally.
+- To check the download, compare `shasum -a 256 Parlans-<version>.dmg` with the `.sha256` file attached to the release.
+
+### Coming from Bardo
+
+Parlans installs next to Bardo instead of replacing it, and both use the same Library. Quit Bardo, open Parlans, check that your conversations are there and then move `Bardo.app` to the Trash. Do not keep both open at once. macOS may ask for the microphone and system audio permissions again.
 
 ## Privacy
 
-Audio, transcripts, speaker labels, and participant names stay in Bardo's private local storage. Speech recognition and speaker identification run on the Mac. Network access is used only to download the required local speech and speaker resources when they are not already installed.
+Audio, transcripts, speaker labels, and participant names stay in private local storage on the Mac. Speech recognition and speaker identification run on the Mac. Network access is used only to download the required local speech and speaker resources when they are not already installed.
 
-Bardo's folders under `~/Library/Application Support/Bardo` are owner-only (`0700`) and its recordings, manifests and transcripts are `0600`. Release builds are signed without debugging entitlements; `get-task-allow` and `disable-library-validation` exist only in `Bardo.Debug.entitlements` for hot reload.
+The folders under `~/Library/Application Support/Bardo` are owner-only (`0700`) and the recordings, manifests and transcripts are `0600`. Release builds are signed without debugging entitlements; `get-task-allow` and `disable-library-validation` exist only in `Bardo.Debug.entitlements` for hot reload.
 
 ## Reliability
 
@@ -84,16 +90,16 @@ The app target depends on `argmaxinc/argmax-oss-swift` 1.1.0 and links only the 
 2. Tag the release commit on `main` and push the tag:
 
    ```bash
-   git tag -a v1.0.0 -m "Bardo 1.0.0" && git push origin v1.0.0
+   git tag -a v1.0.0 -m "Parlans 1.0.0" && git push origin v1.0.0
    ```
 
-3. The **Release** workflow checks that the tag matches the app version, runs the tests, builds and verifies `Bardo-<version>.dmg` with its SHA-256, and attaches both to a draft GitHub release. Review the notes and publish it.
+3. The **Release** workflow checks that the tag matches the app version, runs the tests, builds and verifies `Parlans-<version>.dmg` with its SHA-256, and attaches both to a draft GitHub release. Review the notes and publish it.
 
-Every push to `main` also builds `Bardo-Latest.dmg` as a workflow artifact for testing.
+Every push to `main` also builds `Parlans-Latest.dmg` as a workflow artifact for testing.
 
 ## App icon
 
-`Bardo/Resources/Assets.xcassets/AppIcon.appiconset` contains the complete macOS icon set. `project.yml` explicitly declares `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`, and CI verifies that configuration and the compiled asset catalog.
+`Bardo/Resources/AppIcon.icon` is an Icon Composer document; Xcode flattens it for macOS 15. `project.yml` explicitly declares `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`, and CI verifies that configuration and the compiled asset catalog.
 
 ## Tests
 
@@ -129,4 +135,4 @@ See `TESTING.md` for the physical macOS smoke-test checklist.
 
 ## License
 
-Bardo is © 2026 Maximiliano Avendaño ([maxavend](https://github.com/maxavend)), released under the [MIT License](LICENSE). The open-source software it builds on is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Parlans is © 2026 Maximiliano Avendaño ([maxavend](https://github.com/maxavend)), released under the [MIT License](LICENSE). The open-source software it builds on is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

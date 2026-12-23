@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   release:
-    name: Build and attach Bardo release
+    name: Build and attach Parlans release
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -78,8 +78,8 @@ jobs:
 
       - name: Build and verify the release image
         env:
-          DMG_PATH: Bardo-${{ env.VERSION }}.dmg
-          DMG_VOLUME_NAME: Bardo
+          DMG_PATH: Parlans-${{ env.VERSION }}.dmg
+          DMG_VOLUME_NAME: Parlans
         run: |
           set -o pipefail
           .github/scripts/verify-dmg.sh 2>&1 | tee mounted-validation.log
@@ -88,14 +88,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ASSETS=("Bardo-$VERSION.dmg" "Bardo-$VERSION.dmg.sha256")
+          ASSETS=("Parlans-$VERSION.dmg" "Parlans-$VERSION.dmg.sha256")
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "${ASSETS[@]}" --clobber
           else
             gh release create "$GITHUB_REF_NAME" "${ASSETS[@]}" \
               --draft \
               --verify-tag \
-              --title "Bardo $VERSION" \
+              --title "Parlans $VERSION" \
               --generate-notes
           fi
 
@@ -103,9 +103,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Bardo-Release-${{ github.ref_name }}-${{ github.run_id }}
+          name: Parlans-Release-${{ github.ref_name }}-${{ github.run_id }}
           path: |
-            Bardo-*.dmg.sha256
+            Parlans-*.dmg.sha256
             mounted-validation.log
             xcode-test.log
           if-no-files-found: warn
@@ -113,6 +113,9 @@ jobs:
 
   windows:
     name: Build and attach the Windows installers
+    # The Windows app is still called Bardo, so its installers stay out of Parlans releases
+    # until it is renamed. Set the repository variable RELEASE_WINDOWS to true to add them.
+    if: vars.RELEASE_WINDOWS == 'true'
     # After the macOS job, which creates the draft release they join.
     needs: release
     runs-on: windows-latest

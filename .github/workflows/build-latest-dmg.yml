@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build-latest-dmg:
-    name: Build Bardo latest DMG
+    name: Build Parlans latest DMG
     runs-on: macos-26
     timeout-minutes: 35
     env:
@@ -63,8 +63,8 @@ jobs:
 
       - name: Build and verify mounted Latest DMG
         env:
-          DMG_PATH: Bardo-Latest.dmg
-          DMG_VOLUME_NAME: Bardo Latest
+          DMG_PATH: Parlans-Latest.dmg
+          DMG_VOLUME_NAME: Parlans Latest
         run: |
           set -o pipefail
           .github/scripts/verify-dmg.sh 2>&1 | tee mounted-validation.log
@@ -73,10 +73,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Bardo-Latest-DMG-${{ github.run_id }}
+          name: Parlans-Latest-DMG-${{ github.run_id }}
           path: |
-            Bardo-Latest.dmg
-            Bardo-Latest.dmg.sha256
+            Parlans-Latest.dmg
+            Parlans-Latest.dmg.sha256
             mounted-validation.log
             xcode-test.log
           if-no-files-found: warn
